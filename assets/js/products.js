@@ -116,7 +116,7 @@ const PRODUCTS_LIST = [
   { id: 'a6', price: 1.00, name: 'Inverter 1.5kVA', spec: 'Backup power', category: 'appliances', art: 'stab' },
   { id: 'a7', price: 1.00, name: 'Electric kettle 1.7L', spec: 'Stainless', category: 'appliances', art: 'kettle' },
   { id: 'a8', price: 1.00, name: 'Pressing iron', spec: 'Dry iron · 1000W', category: 'appliances', art: 'iron' },
-  { id: 'a9', price: 1.00, name: 'Instant water heater', spec: 'Shower · with isolator', category: 'appliances', art: 'stab' },
+  { id: 'a9', price: 1.00, name: 'Instant water heater', spec: 'Shower · with isolator', category: 'appliances', art: 'heater' },
 ];
 const PRODUCTS = PRODUCTS_LIST.map(x=>({id:x.id,n:x.name,s:x.spec,c:x.category,a:x.art,o:x.look,o2:x.label,p:Number(x.price)||0}));
 

@@ -6,6 +6,7 @@ const money=v=>C.CURRENCY+Number(v).toLocaleString('en-GH',{minimumFractionDigit
 const byId=Object.fromEntries(P.map(p=>[p.id,p]));
 const cat=id=>CATS.find(c=>c[0]==id)||['','',''];
 const wa=text=>`https://wa.me/${C.WHATSAPP}?text=${encodeURIComponent(text)}`;
+const okPhone=v=>{const d=v.replace(/\D/g,'');return d.length>=9&&d.length<=13};
 const tel=n=>'tel:+233'+n.replace(/\s/g,'').replace(/^0/,'');
 const icPhone='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3.5h3l1.5 4.5-2 1.2a11 11 0 0 0 7.3 7.3l1.2-2 4.5 1.5v3A2 2 0 0 1 18.5 21 16 16 0 0 1 3 5.5a2 2 0 0 1 2-2Z"/></svg>';
 const icPin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
@@ -28,13 +29,13 @@ $('#waFloat').href=wa('Hello Jofeg Engineering, I have a question.');
 $('#yr').textContent=new Date().getFullYear();
 
 /* ---------- shop ---------- */
-let filter='all',query='',sort='cat',limit=20;
+let filter='all',query='',sort='cat',limit=24;
 const controls=p=>{const q=cart[p.id]||0;return q
   ?`<div class="qty"><button type="button" data-dec="${p.id}" aria-label="Remove one ${esc(p.n)}">−</button><span>${q}</span><button type="button" data-inc="${p.id}" aria-label="Add one ${esc(p.n)}">+</button></div>`
   :`<button class="add" type="button" data-inc="${p.id}">Add to cart</button>`};
-const card=p=>`<article class="p"><button class="art" type="button" data-open="${p.id}" aria-label="Details for ${esc(p.n)}">${art(p)}<span class="cat">${esc(cat(p.c)[1])}</span></button><div class="b"><h3><a href="#p-${p.id}" data-open="${p.id}">${esc(p.n)}</a></h3><p class="spec">${esc(p.s)}</p><div class="row"><span class="price">${money(p.p)}</span><span data-ctl="${p.id}">${controls(p)}</span></div></div></article>`;
+const card=p=>`<article class="p"><button class="art" type="button" data-open="${p.id}" aria-label="Details for ${esc(p.n)}">${art(p)}${filter=='all'?`<span class="cat">${esc(cat(p.c)[1])}</span>`:''}</button><div class="b"><h3><a href="#p-${p.id}" data-open="${p.id}">${esc(p.n)}</a></h3><p class="spec">${esc(p.s)}</p><div class="row"><span class="price">${money(p.p)}</span><span data-ctl="${p.id}">${controls(p)}</span></div></div></article>`;
 function renderGrid(){
-  const words=query.toLowerCase().split(/\s+/).filter(Boolean);
+  const words=query.toLowerCase().replace(/mm2/g,'mm²').split(/\s+/).filter(Boolean).map(w=>w.length>3?w.replace(/(es|s)$/,''):w);
   const order=CATS.map(c=>c[0]);
   let list=P.filter(p=>(filter=='all'||p.c==filter)&&words.every(w=>(p.n+' '+p.s+' '+cat(p.c)[1]).toLowerCase().includes(w)));
   if(sort=='az')list.sort((a,b)=>a.n.localeCompare(b.n));
@@ -44,7 +45,7 @@ function renderGrid(){
   $('#count').textContent=`${list.length} ${list.length==1?'item':'items'}${filter!='all'?' in '+cat(filter)[1]:''}${query?` matching "${query}"`:''}`;
   $('#catDesc').textContent=filter=='all'?'Home wiring materials first, plus lighting, tools and everyday appliances. Tap any item for details.':cat(filter)[3];
   const shown=list.slice(0,limit),left=list.length-shown.length;
-  $('#more').hidden=!left;$('#more').textContent=`Show ${Math.min(left,20)} more (${left} left)`;
+  $('#more').hidden=!left;$('#more').textContent=`Show ${Math.min(left,24)} more (${left} left)`;
   $('#grid').innerHTML=list.length?shown.map(card).join('')
     :`<div class="empty" style="grid-column:1/-1">No items match. Try another word, or <a href="#contact" data-req="Bulk materials quote">send us your list</a>: we can source most electrical items.</div>`;
 }
@@ -70,10 +71,22 @@ function setQty(id,q){if(q>0)cart[id]=q;else delete cart[id];document.querySelec
 let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2000)};
 const openCart=()=>{document.body.classList.add('open');$('#drawer').setAttribute('aria-hidden','false');renderCart();$('#cartClose').focus()};
 const closeCart=()=>{document.body.classList.remove('open');$('#drawer').setAttribute('aria-hidden','true')};
-['oName','oPhone','oLoc'].forEach(k=>{const el=$('#'+k);el.value=who[k]||'';el.addEventListener('input',()=>{who[k]=el.value;store.set('who',who);renderCart()})});
-$('#oWhere').addEventListener('change',renderCart);
+['oName','oPhone','oLoc'].forEach(k=>{const el=$('#'+k);el.value=who[k]||'';el.addEventListener('input',()=>{who[k]=el.value;store.set('who',who);el.classList.remove('bad');$('#orderErr').hidden=true;renderCart()})});
+$('#oWhere').addEventListener('change',()=>{$('#oLoc').placeholder=$('#oWhere').value=='Deliver to me'?'Town / landmark (needed)':'Town / landmark';renderCart()});
 $('#cartOpen').onclick=openCart;$('#cartClose').onclick=$('#veil').onclick=closeCart;
-$('#orderWa').addEventListener('click',e=>{if(!Object.keys(cart).length){e.preventDefault();closeCart();$('#shop').scrollIntoView()}});
+$('#orderWa').addEventListener('click',e=>{
+  if(!Object.keys(cart).length){e.preventDefault();closeCart();$('#shop').scrollIntoView();return}
+  const miss=[['oName','your name'],['oPhone','a phone number']].filter(([k])=>!$('#'+k).value.trim());
+  const badPhone=!miss.length&&!okPhone($('#oPhone').value);
+  const needLoc=$('#oWhere').value!=='Pickup at Ahafo Kenyasi'&&!$('#oLoc').value.trim();
+  ['oName','oPhone','oLoc'].forEach(k=>$('#'+k).classList.remove('bad'));
+  if(miss.length||badPhone||needLoc){e.preventDefault();const err=$('#orderErr');err.hidden=false;
+    if(miss.length){err.textContent=`Please add ${miss.map(m=>m[1]).join(' and ')} so we can confirm your order.`;miss.forEach(([k])=>$('#'+k).classList.add('bad'));$('#'+miss[0][0]).focus()}
+    else if(badPhone){err.textContent='Please check the phone number (for example 024 123 4567).';$('#oPhone').classList.add('bad');$('#oPhone').focus()}
+    else{err.textContent='Please add your delivery location.';$('#oLoc').classList.add('bad');$('#oLoc').focus()}
+    return}
+  $('#orderErr').hidden=true;
+});
 $('#copyOrder').onclick=async()=>{if(!Object.keys(cart).length)return toast('Your cart is empty');try{await navigator.clipboard.writeText(orderText());toast('Order copied. Paste it into SMS or WhatsApp.')}catch(e){toast('Copy is not allowed here. Use the WhatsApp button.')}};
 let undo=null;
 $('#clearCart').onclick=()=>{if(!Object.keys(cart).length)return;undo={...cart};cart={};document.querySelectorAll('[data-ctl]').forEach(el=>el.innerHTML=controls(byId[el.dataset.ctl]));renderCart();
@@ -81,9 +94,9 @@ $('#clearCart').onclick=()=>{if(!Object.keys(cart).length)return;undo={...cart};
   $('#undoClear').onclick=()=>{cart=undo;undo=null;renderGrid();renderCart()}};
 
 /* ---------- product details ---------- */
-let cur=null;
+let cur=null,lastFocus=null;
 function openProduct(id,push){
-  const p=byId[id];if(!p)return;cur=p;
+  const p=byId[id];if(!p)return;if($('#pd').hidden)lastFocus=document.activeElement;cur=p;
   $('#pdArt').innerHTML=art(p);$('#pdCat').textContent=cat(p.c)[1];$('#pdTitle').textContent=p.n;$('#pdSpec').textContent=p.s;
   $('#pdDesc').textContent=cat(p.c)[3];$('#pdPrice').textContent=money(p.p);$('#pdQty').value=cart[id]||1;
   $('#pdAdd').textContent=cart[id]?'Update cart':'Add to cart';
@@ -93,7 +106,8 @@ function openProduct(id,push){
   $('#pd').hidden=false;document.body.classList.add('modal');$('#pdClose').focus();
   if(push&&location.hash!='#p-'+id)history.replaceState(null,'','#p-'+id);
 }
-function closeProduct(){$('#pd').hidden=true;document.body.classList.remove('modal');if(location.hash.startsWith('#p-'))history.replaceState(null,'','#shop');cur=null}
+function closeProduct(){$('#pd').hidden=true;document.body.classList.remove('modal');if(location.hash.startsWith('#p-'))history.replaceState(null,'','#shop');cur=null;if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
+$('#pd').addEventListener('keydown',e=>{if(e.key!='Tab')return;const f=[...$('#pd').querySelectorAll('button,a[href],input')].filter(x=>x.offsetParent);const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement==a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement==z){e.preventDefault();a.focus()}});
 $('#pdClose').onclick=closeProduct;
 $('#pd').addEventListener('click',e=>{if(e.target.id=='pd')closeProduct()});
 const pq=()=>Math.max(1,parseInt($('#pdQty').value,10)||1);
@@ -106,7 +120,7 @@ const pf={bedrooms:'pBed',rooms:'pRoom',outside:'pOut',acs:'pAc'};
 const saved=store.get('plan',null);if(saved)for(const k in pf)if(saved[k]!=null)$('#'+pf[k]).value=saved[k];
 let plan=null;
 function renderPlan(){
-  const v={};for(const k in pf)v[k]=Math.max(0,parseInt($('#'+pf[k]).value,10)||0);
+  const v={};for(const k in pf){const el=$('#'+pf[k]);v[k]=Math.min(+el.max||50,Math.max(0,parseInt(el.value,10)||0));if(el.value!==''&&+el.value!==v[k])el.value=v[k]}
   store.set('plan',v);plan=J.estimate(v);
   const total=plan.items.reduce((s,[id,q])=>s+q*byId[id].p,0);
   $('#planSum').innerHTML=`<div><b>${plan.lights}</b>light points</div><div><b>${plan.sockets}</b>sockets</div><div><b>${plan.ways}</b>board ways</div>`;
@@ -125,11 +139,17 @@ $('#rSvc').innerHTML=J.SERVICES.map(s=>`<option>${esc(s[0])}</option>`).join('')
 $('#req').addEventListener('submit',e=>{
   e.preventDefault();
   const name=$('#rName').value.trim(),phone=$('#rPhone').value.trim(),note=$('#reqNote');
-  if(!name||!phone){note.textContent='Please add your name and phone number so we can reach you.';note.classList.add('err');(name?$('#rPhone'):$('#rName')).focus();return}
+  if(!name||!phone||!okPhone(phone)){note.textContent=!name||!phone?'Please add your name and phone number so we can reach you.':'Please check the phone number (for example 024 123 4567).';note.classList.add('err');(name?$('#rPhone'):$('#rName')).focus();return}
   note.classList.remove('err');note.textContent='Opening WhatsApp with your request…';
   const a=document.createElement('a');a.href=wa(`Hello Jofeg Engineering, I need: ${$('#rSvc').value}\nName: ${name}\nPhone: ${phone}\nLocation: ${$('#rLoc').value||'-'}\n\n${$('#rMsg').value}`);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>{note.textContent=`If WhatsApp did not open, call us on ${C.PHONES.join(' or ')}.`},1500);
 });
+
+/* ---------- mobile menu ---------- */
+const menuBtn=$('#menuBtn'),nav=$('#mainNav');
+const setMenu=o=>{nav.classList.toggle('show',o);menuBtn.setAttribute('aria-expanded',o)};
+menuBtn.onclick=()=>setMenu(!nav.classList.contains('show'));
+nav.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
 
 /* ---------- one click handler for the whole page ---------- */
 document.addEventListener('click',e=>{
@@ -138,14 +158,14 @@ document.addEventListener('click',e=>{
   if(inc){const id=inc.dataset.inc,first=!cart[id];setQty(id,(cart[id]||0)+1);if(first)toast(`Added: ${byId[id].n}`)}
   else if(dec){const id=dec.dataset.dec;setQty(id,(cart[id]||0)-1)}
   else if(op){e.preventDefault();if(!$('#pd').hidden&&cur)closeProduct();openProduct(op.dataset.open,true)}
-  else if(c){filter=c.dataset.cat;limit=20;renderChips();renderGrid();if(!c.closest('#chips')){e.preventDefault();$('#shop').scrollIntoView()}}
-  else if(st){const el=$('#'+st.dataset.step);el.value=Math.max(0,(parseInt(el.value,10)||0)+ +st.dataset.d);renderPlan()}
+  else if(c){filter=c.dataset.cat;limit=24;renderChips();renderGrid();if(!c.closest('#chips')){e.preventDefault();$('#shop').scrollIntoView()}}
+  else if(st){const el=$('#'+st.dataset.step);el.value=Math.min(+el.max||50,Math.max(0,(parseInt(el.value,10)||0)+ +st.dataset.d));renderPlan()}
   if(rq){$('#rSvc').value=rq.dataset.req}
   if(t.closest('[data-close]'))closeCart();
 });
-document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#pd').hidden)closeProduct();else closeCart()}});
-$('#q').addEventListener('input',e=>{query=e.target.value.trim();limit=20;renderGrid()});
-$('#more').onclick=()=>{limit+=20;renderGrid()};
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#pd').hidden)closeProduct();else{closeCart();setMenu(false)}}});
+$('#q').addEventListener('input',e=>{query=e.target.value.trim();limit=24;renderGrid()});
+$('#more').onclick=()=>{limit+=24;renderGrid()};
 $('#sort').addEventListener('change',e=>{sort=e.target.value;renderGrid()});
 const route=()=>{const m=location.hash.match(/^#p-([\w-]+)$/);if(m&&byId[m[1]])openProduct(m[1],false)};
 window.addEventListener('hashchange',route);

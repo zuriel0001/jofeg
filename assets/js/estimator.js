@@ -6,7 +6,7 @@
    - each lighting point or socket takes about 12m of cable run, with live and neutral
      (two rolls of single core) plus a shared earth
    - one 10A lighting MCB per 8 light points, one 16A MCB per 6 sockets, one 32A MCB per AC
-   - about 4 conduit lengths (3m each) per point
+   - about 2.5 conduit lengths (3m each) per point
 */
 (function(J){
 const ceil=Math.ceil;
@@ -18,7 +18,7 @@ J.estimate=function({bedrooms=2,rooms=3,outside=2,acs=1}){
   const mcb10=Math.max(1,ceil(lights/8)), mcb16=Math.max(1,ceil(sockets/6)), mcb32=a;
   const ways=mcb10+mcb16+mcb32+2;            // +2 spare ways
   const board=ways<=4?'d1':ways<=8?'d2':'d3';
-  const conduits=ceil(points*4);
+  const conduits=ceil(points*2.5);
   const list=[
     ['c1',ceil(lights*12/100)*2,'Light circuits, live + neutral'],
     ['c2',ceil(sockets*12/100)*2,'Socket circuits, live + neutral'],
