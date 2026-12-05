@@ -2,11 +2,13 @@
   Jofeg product catalogue and services.
   ---------------------------------------------------------------
   HOW TO EDIT
-  - Add a product: copy a line in PRODUCTS and give it a new unique id.
-    [id, name, short spec, category id, drawing, drawing option, drawing label, price?]
-    Leave price out to use DEFAULT_PRICE from config.js, or set a number (e.g. 250).
+  - Change a price: find the item below and edit its "price:" value (GH₵).
+  - Add a product: copy any product line, give it a new unique id, then set
+    price, name, spec (short details) and category (one of the category ids below).
+    "art" picks the drawing (see art.js); "look" and "label" tweak the drawing
+    (cable colour, number of gangs/poles, breaker rating) and can be left out.
+  - Remove a product: delete its line.
   - Categories: CATEGORIES = [id, display name, drawing used on the category tile, description]
-  - Drawings live in art.js (cable, switch, socket, breaker, db, bulb, ...).
 */
 (function(J){
 const CATEGORIES = [
@@ -19,84 +21,104 @@ const CATEGORIES = [
   ['tools','Tools & testers','meter','Testers, meters and hand tools for electricians and DIY.'],
   ['appliances','Appliances & power','fan','Fans, air conditioners, stabilizers, inverters and home appliances.']
 ];
-const RAW = [
-  ['c1','1.5mm² single core cable','100m roll · red, black or blue · lighting circuits','cables','cable','#d62b2b'],
-  ['c2','2.5mm² single core cable','100m roll · socket circuits','cables','cable','#1f5fd1'],
-  ['c3','4mm² single core cable','100m roll · cookers, heaters','cables','cable','#222b38'],
-  ['c4','6mm² single core cable','100m roll · AC and sub-mains','cables','cable','#e6b400'],
-  ['c5','10mm² single core cable','50m roll · main supply','cables','cable','#d62b2b'],
-  ['c6','16mm² single core cable','50m roll · meter to board','cables','cable','#222b38'],
-  ['c7','Earth cable 6mm²','Green/yellow · 100m roll','cables','cable','#3aa04a'],
-  ['c8','1.5mm² twin & earth flat cable','100m · surface wiring','cables','cable','#9aa3b2'],
-  ['c9','2.5mm² twin & earth flat cable','100m · surface wiring','cables','cable','#b8bfcc'],
-  ['c10','3-core flexible cord 1.5mm²','Per metre · appliances and extensions','cables','cable','#f2f2f2'],
-  ['c11','Armoured cable 4mm² 3-core','Per metre · underground runs','cables','cable','#2c2f36'],
-  ['c12','Coaxial TV cable','100m roll · satellite and antenna','cables','cable','#e8e8e8'],
-  ['c13','Cat6 network cable','305m box · internet and CCTV','cables','cable','#2f7fe0'],
-  ['s1','1-gang 1-way switch','10A · white plate','switches','switch',1],
-  ['s2','2-gang 1-way switch','10A · white plate','switches','switch',2],
-  ['s3','3-gang 1-way switch','10A · white plate','switches','switch',3],
-  ['s4','1-gang 2-way switch','10A · stair and corridor lights','switches','switch',1],
-  ['s5','13A single switched socket','UK 3-pin · white','switches','socket',1],
-  ['s6','13A double switched socket','UK 3-pin · white','switches','socket',2],
-  ['s7','15A round-pin socket','For heavy appliances','switches','round',1],
-  ['s8','USB double socket','13A × 2 with 2 USB ports','switches','socket',2],
-  ['s9','20A double-pole isolator','For AC and water heaters','switches','switch',1],
-  ['s10','45A cooker control unit','With 13A socket','switches','socket',1],
-  ['s11','Dimmer switch','400W · rotary','switches','dimmer',1],
-  ['s12','TV / aerial socket','Single coax outlet','switches','tv',1],
-  ['s13','Bell push and door chime','Wired set','switches','switch',1],
-  ['b1','MCB 10A single pole','Type C · lighting circuits','breakers','breaker',1,'10'],
-  ['b2','MCB 16A single pole','Type C · socket circuits','breakers','breaker',1,'16'],
-  ['b3','MCB 20A single pole','Type C','breakers','breaker',1,'20'],
-  ['b4','MCB 32A single pole','Type C · cooker, AC','breakers','breaker',1,'32'],
-  ['b5','MCB 63A double pole','Main incomer','breakers','breaker',2,'63'],
-  ['b6','RCCB 40A 30mA','Earth leakage protection','breakers','breaker',2,'40'],
-  ['b7','Changeover switch 63A','Mains / generator','breakers','breaker',4,'63'],
-  ['b8','Surge protection device','Type 2 · 40kA','breakers','breaker',2,'SPD'],
-  ['b9','Main isolator 100A','Double pole','breakers','breaker',2,'100'],
-  ['d1','4-way distribution board','Single phase · surface mount','boards','db',4],
-  ['d2','8-way distribution board','Single phase · surface mount','boards','db',8],
-  ['d3','12-way distribution board','Single phase · flush or surface','boards','db',12],
-  ['d4','12-way TPN board','Three phase · commercial','boards','db',12,'navy'],
-  ['d5','Prepaid meter box','Weatherproof enclosure','boards','db',2],
-  ['l1','LED bulb 9W E27','Screw base · daylight','lighting','bulb'],
-  ['l2','LED bulb 12W B22','Pin base · daylight','lighting','bulb'],
-  ['l3','LED bulb 18W','Screw base · extra bright','lighting','bulb'],
-  ['l4','LED tube 4ft 18W','T8 with fitting','lighting','tube'],
-  ['l5','LED batten 4ft 36W','Surface mount','lighting','tube'],
-  ['l6','LED flood light 50W','Outdoor · IP65','lighting','flood'],
-  ['l7','LED flood light 100W','Outdoor · IP65','lighting','flood'],
-  ['l8','Ceiling light, round','24W LED · surface','lighting','ceiling'],
-  ['l9','Bulkhead security light','Outdoor wall · IP65','lighting','ceiling'],
-  ['l10','Lamp holder','Batten or pendant · B22 / E27','lighting','holder'],
-  ['k1','PVC conduit pipe 20mm','3m length','conduit','conduit'],
-  ['k2','PVC conduit pipe 25mm','3m length','conduit','conduit'],
-  ['k3','Flexible conduit 20mm','Per metre','conduit','flex'],
-  ['k4','Conduit bend 20mm','Pack of 10','conduit','bend'],
-  ['k5','Conduit coupler 20mm','Pack of 10','conduit','bend'],
-  ['k6','Junction box 20mm','4-way circular','conduit','jbox'],
-  ['k7','Pattress box','1-gang flush / surface','conduit','box'],
-  ['k8','Mini trunking 25×16','2m length · with lid','conduit','conduit'],
-  ['k9','Cable clips','Pack of 100','conduit','clips'],
-  ['k10','Insulation tape','Assorted colours','conduit','tape'],
-  ['k11','Cable ties','Pack of 100 · 200mm','conduit','clips'],
-  ['k12','Terminal connector strip','15A · 12-way','conduit','strip'],
-  ['t1','Tester screwdriver','Mains voltage indicator','tools','tester'],
-  ['t2','Digital multimeter','AC/DC volts, amps, continuity','tools','meter'],
-  ['t3','Wire stripper','Adjustable','tools','pliers'],
-  ['t4','Combination pliers','8 inch · insulated','tools','pliers'],
-  ['a1','Extension board 4-way','With switch and 3m cord','appliances','ext'],
-  ['a2','Ceiling fan 56"','3-blade with regulator','appliances','fan'],
-  ['a3','Standing fan 16"','Oscillating','appliances','fan'],
-  ['a4','Split air conditioner 1.5HP','Installation available','appliances','ac'],
-  ['a5','Voltage stabilizer 2000VA','Protects fridges and TVs','appliances','stab'],
-  ['a6','Inverter 1.5kVA','Backup power','appliances','stab'],
-  ['a7','Electric kettle 1.7L','Stainless','appliances','kettle'],
-  ['a8','Pressing iron','Dry iron · 1000W','appliances','iron'],
-  ['a9','Instant water heater','Shower · with isolator','appliances','stab']
+/* ================= PRODUCTS =================
+   Every item has its own price in Ghana cedis (GH₵).
+   To change a price, edit the number after "price:" on that item's line.
+   Example: price: 450.00  shows as GH₵450.00 on the site.
+   ============================================= */
+const PRODUCTS_LIST = [
+  // ---- Cables & wires ----
+  { id: 'c1', price: 1.00, name: '1.5mm² single core cable', spec: '100m roll · red, black or blue · lighting circuits', category: 'cables', art: 'cable', look: '#d62b2b' },
+  { id: 'c2', price: 1.00, name: '2.5mm² single core cable', spec: '100m roll · socket circuits', category: 'cables', art: 'cable', look: '#1f5fd1' },
+  { id: 'c3', price: 1.00, name: '4mm² single core cable', spec: '100m roll · cookers, heaters', category: 'cables', art: 'cable', look: '#222b38' },
+  { id: 'c4', price: 1.00, name: '6mm² single core cable', spec: '100m roll · AC and sub-mains', category: 'cables', art: 'cable', look: '#e6b400' },
+  { id: 'c5', price: 1.00, name: '10mm² single core cable', spec: '50m roll · main supply', category: 'cables', art: 'cable', look: '#d62b2b' },
+  { id: 'c6', price: 1.00, name: '16mm² single core cable', spec: '50m roll · meter to board', category: 'cables', art: 'cable', look: '#222b38' },
+  { id: 'c7', price: 1.00, name: 'Earth cable 6mm²', spec: 'Green/yellow · 100m roll', category: 'cables', art: 'cable', look: '#3aa04a' },
+  { id: 'c8', price: 1.00, name: '1.5mm² twin & earth flat cable', spec: '100m · surface wiring', category: 'cables', art: 'cable', look: '#9aa3b2' },
+  { id: 'c9', price: 1.00, name: '2.5mm² twin & earth flat cable', spec: '100m · surface wiring', category: 'cables', art: 'cable', look: '#b8bfcc' },
+  { id: 'c10', price: 1.00, name: '3-core flexible cord 1.5mm²', spec: 'Per metre · appliances and extensions', category: 'cables', art: 'cable', look: '#f2f2f2' },
+  { id: 'c11', price: 1.00, name: 'Armoured cable 4mm² 3-core', spec: 'Per metre · underground runs', category: 'cables', art: 'cable', look: '#2c2f36' },
+  { id: 'c12', price: 1.00, name: 'Coaxial TV cable', spec: '100m roll · satellite and antenna', category: 'cables', art: 'cable', look: '#e8e8e8' },
+  { id: 'c13', price: 1.00, name: 'Cat6 network cable', spec: '305m box · internet and CCTV', category: 'cables', art: 'cable', look: '#2f7fe0' },
+
+  // ---- Switches & sockets ----
+  { id: 's1', price: 1.00, name: '1-gang 1-way switch', spec: '10A · white plate', category: 'switches', art: 'switch', look: 1 },
+  { id: 's2', price: 1.00, name: '2-gang 1-way switch', spec: '10A · white plate', category: 'switches', art: 'switch', look: 2 },
+  { id: 's3', price: 1.00, name: '3-gang 1-way switch', spec: '10A · white plate', category: 'switches', art: 'switch', look: 3 },
+  { id: 's4', price: 1.00, name: '1-gang 2-way switch', spec: '10A · stair and corridor lights', category: 'switches', art: 'switch', look: 1 },
+  { id: 's5', price: 1.00, name: '13A single switched socket', spec: 'UK 3-pin · white', category: 'switches', art: 'socket', look: 1 },
+  { id: 's6', price: 1.00, name: '13A double switched socket', spec: 'UK 3-pin · white', category: 'switches', art: 'socket', look: 2 },
+  { id: 's7', price: 1.00, name: '15A round-pin socket', spec: 'For heavy appliances', category: 'switches', art: 'round', look: 1 },
+  { id: 's8', price: 1.00, name: 'USB double socket', spec: '13A × 2 with 2 USB ports', category: 'switches', art: 'socket', look: 2 },
+  { id: 's9', price: 1.00, name: '20A double-pole isolator', spec: 'For AC and water heaters', category: 'switches', art: 'switch', look: 1 },
+  { id: 's10', price: 1.00, name: '45A cooker control unit', spec: 'With 13A socket', category: 'switches', art: 'socket', look: 1 },
+  { id: 's11', price: 1.00, name: 'Dimmer switch', spec: '400W · rotary', category: 'switches', art: 'dimmer', look: 1 },
+  { id: 's12', price: 1.00, name: 'TV / aerial socket', spec: 'Single coax outlet', category: 'switches', art: 'tv', look: 1 },
+  { id: 's13', price: 1.00, name: 'Bell push and door chime', spec: 'Wired set', category: 'switches', art: 'switch', look: 1 },
+
+  // ---- Breakers & protection ----
+  { id: 'b1', price: 1.00, name: 'MCB 10A single pole', spec: 'Type C · lighting circuits', category: 'breakers', art: 'breaker', look: 1, label: '10' },
+  { id: 'b2', price: 1.00, name: 'MCB 16A single pole', spec: 'Type C · socket circuits', category: 'breakers', art: 'breaker', look: 1, label: '16' },
+  { id: 'b3', price: 1.00, name: 'MCB 20A single pole', spec: 'Type C', category: 'breakers', art: 'breaker', look: 1, label: '20' },
+  { id: 'b4', price: 1.00, name: 'MCB 32A single pole', spec: 'Type C · cooker, AC', category: 'breakers', art: 'breaker', look: 1, label: '32' },
+  { id: 'b5', price: 1.00, name: 'MCB 63A double pole', spec: 'Main incomer', category: 'breakers', art: 'breaker', look: 2, label: '63' },
+  { id: 'b6', price: 1.00, name: 'RCCB 40A 30mA', spec: 'Earth leakage protection', category: 'breakers', art: 'breaker', look: 2, label: '40' },
+  { id: 'b7', price: 1.00, name: 'Changeover switch 63A', spec: 'Mains / generator', category: 'breakers', art: 'breaker', look: 4, label: '63' },
+  { id: 'b8', price: 1.00, name: 'Surge protection device', spec: 'Type 2 · 40kA', category: 'breakers', art: 'breaker', look: 2, label: 'SPD' },
+  { id: 'b9', price: 1.00, name: 'Main isolator 100A', spec: 'Double pole', category: 'breakers', art: 'breaker', look: 2, label: '100' },
+
+  // ---- Distribution boards ----
+  { id: 'd1', price: 1.00, name: '4-way distribution board', spec: 'Single phase · surface mount', category: 'boards', art: 'db', look: 4 },
+  { id: 'd2', price: 1.00, name: '8-way distribution board', spec: 'Single phase · surface mount', category: 'boards', art: 'db', look: 8 },
+  { id: 'd3', price: 1.00, name: '12-way distribution board', spec: 'Single phase · flush or surface', category: 'boards', art: 'db', look: 12 },
+  { id: 'd4', price: 1.00, name: '12-way TPN board', spec: 'Three phase · commercial', category: 'boards', art: 'db', look: 12, label: 'navy' },
+  { id: 'd5', price: 1.00, name: 'Prepaid meter box', spec: 'Weatherproof enclosure', category: 'boards', art: 'db', look: 2 },
+
+  // ---- Lighting ----
+  { id: 'l1', price: 1.00, name: 'LED bulb 9W E27', spec: 'Screw base · daylight', category: 'lighting', art: 'bulb' },
+  { id: 'l2', price: 1.00, name: 'LED bulb 12W B22', spec: 'Pin base · daylight', category: 'lighting', art: 'bulb' },
+  { id: 'l3', price: 1.00, name: 'LED bulb 18W', spec: 'Screw base · extra bright', category: 'lighting', art: 'bulb' },
+  { id: 'l4', price: 1.00, name: 'LED tube 4ft 18W', spec: 'T8 with fitting', category: 'lighting', art: 'tube' },
+  { id: 'l5', price: 1.00, name: 'LED batten 4ft 36W', spec: 'Surface mount', category: 'lighting', art: 'tube' },
+  { id: 'l6', price: 1.00, name: 'LED flood light 50W', spec: 'Outdoor · IP65', category: 'lighting', art: 'flood' },
+  { id: 'l7', price: 1.00, name: 'LED flood light 100W', spec: 'Outdoor · IP65', category: 'lighting', art: 'flood' },
+  { id: 'l8', price: 1.00, name: 'Ceiling light, round', spec: '24W LED · surface', category: 'lighting', art: 'ceiling' },
+  { id: 'l9', price: 1.00, name: 'Bulkhead security light', spec: 'Outdoor wall · IP65', category: 'lighting', art: 'ceiling' },
+  { id: 'l10', price: 1.00, name: 'Lamp holder', spec: 'Batten or pendant · B22 / E27', category: 'lighting', art: 'holder' },
+
+  // ---- Conduits & fittings ----
+  { id: 'k1', price: 1.00, name: 'PVC conduit pipe 20mm', spec: '3m length', category: 'conduit', art: 'conduit' },
+  { id: 'k2', price: 1.00, name: 'PVC conduit pipe 25mm', spec: '3m length', category: 'conduit', art: 'conduit' },
+  { id: 'k3', price: 1.00, name: 'Flexible conduit 20mm', spec: 'Per metre', category: 'conduit', art: 'flex' },
+  { id: 'k4', price: 1.00, name: 'Conduit bend 20mm', spec: 'Pack of 10', category: 'conduit', art: 'bend' },
+  { id: 'k5', price: 1.00, name: 'Conduit coupler 20mm', spec: 'Pack of 10', category: 'conduit', art: 'bend' },
+  { id: 'k6', price: 1.00, name: 'Junction box 20mm', spec: '4-way circular', category: 'conduit', art: 'jbox' },
+  { id: 'k7', price: 1.00, name: 'Pattress box', spec: '1-gang flush / surface', category: 'conduit', art: 'box' },
+  { id: 'k8', price: 1.00, name: 'Mini trunking 25×16', spec: '2m length · with lid', category: 'conduit', art: 'conduit' },
+  { id: 'k9', price: 1.00, name: 'Cable clips', spec: 'Pack of 100', category: 'conduit', art: 'clips' },
+  { id: 'k10', price: 1.00, name: 'Insulation tape', spec: 'Assorted colours', category: 'conduit', art: 'tape' },
+  { id: 'k11', price: 1.00, name: 'Cable ties', spec: 'Pack of 100 · 200mm', category: 'conduit', art: 'clips' },
+  { id: 'k12', price: 1.00, name: 'Terminal connector strip', spec: '15A · 12-way', category: 'conduit', art: 'strip' },
+
+  // ---- Tools & testers ----
+  { id: 't1', price: 1.00, name: 'Tester screwdriver', spec: 'Mains voltage indicator', category: 'tools', art: 'tester' },
+  { id: 't2', price: 1.00, name: 'Digital multimeter', spec: 'AC/DC volts, amps, continuity', category: 'tools', art: 'meter' },
+  { id: 't3', price: 1.00, name: 'Wire stripper', spec: 'Adjustable', category: 'tools', art: 'pliers' },
+  { id: 't4', price: 1.00, name: 'Combination pliers', spec: '8 inch · insulated', category: 'tools', art: 'pliers' },
+
+  // ---- Appliances & power ----
+  { id: 'a1', price: 1.00, name: 'Extension board 4-way', spec: 'With switch and 3m cord', category: 'appliances', art: 'ext' },
+  { id: 'a2', price: 1.00, name: 'Ceiling fan 56"', spec: '3-blade with regulator', category: 'appliances', art: 'fan' },
+  { id: 'a3', price: 1.00, name: 'Standing fan 16"', spec: 'Oscillating', category: 'appliances', art: 'fan' },
+  { id: 'a4', price: 1.00, name: 'Split air conditioner 1.5HP', spec: 'Installation available', category: 'appliances', art: 'ac' },
+  { id: 'a5', price: 1.00, name: 'Voltage stabilizer 2000VA', spec: 'Protects fridges and TVs', category: 'appliances', art: 'stab' },
+  { id: 'a6', price: 1.00, name: 'Inverter 1.5kVA', spec: 'Backup power', category: 'appliances', art: 'stab' },
+  { id: 'a7', price: 1.00, name: 'Electric kettle 1.7L', spec: 'Stainless', category: 'appliances', art: 'kettle' },
+  { id: 'a8', price: 1.00, name: 'Pressing iron', spec: 'Dry iron · 1000W', category: 'appliances', art: 'iron' },
+  { id: 'a9', price: 1.00, name: 'Instant water heater', spec: 'Shower · with isolator', category: 'appliances', art: 'stab' },
 ];
-const PRODUCTS = RAW.map(([id,n,s,c,a,o,o2,p])=>({id,n,s,c,a,o,o2,p:typeof p=='number'?p:J.config.DEFAULT_PRICE}));
+const PRODUCTS = PRODUCTS_LIST.map(x=>({id:x.id,n:x.name,s:x.spec,c:x.category,a:x.art,o:x.look,o2:x.label,p:Number(x.price)||0}));
 
 /* Items customers usually need together (shown as "Often bought with") */
 const RELATED = {

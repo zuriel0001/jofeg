@@ -30,15 +30,15 @@ assets/
 
 ## Common changes
 
-**Change all prices at once.** In `assets/js/config.js`, set `DEFAULT_PRICE` (it is `1` now, meaning GH₵1).
-
-**Give one item its own price.** In `assets/js/products.js`, add the price as the 8th value on that item's line:
+**Change a price.** Every item has its own price in `assets/js/products.js`. Find the item's line and edit the number after `price:`:
 
 ```js
-['c1','1.5mm² single core cable','100m roll · ...','cables','cable','#d62b2b', null, 450],
+{ id: 'c1', price: 450.00, name: '1.5mm² single core cable', spec: '100m roll · ...', category: 'cables', art: 'cable', look: '#d62b2b' },
 ```
 
-**Add a product.** Copy a line in `products.js`, then give it a new unique id, a name, a short spec and a category id.
+All items start at `1.00` (GH₵1) until real prices are set.
+
+**Add a product.** Copy a line in `products.js`, then give it a new unique id, its own price, a name, a short spec and a category id.
 For the drawing, reuse one of: `cable, switch, socket, round, dimmer, tv, breaker, db, bulb, tube, flood, ceiling, holder, conduit, flex, bend, jbox, box, clips, tape, strip, tester, meter, pliers, ext, fan, ac, stab, kettle, iron`.
 
 **Change phone or WhatsApp numbers.** Edit `assets/js/config.js`. Write the WhatsApp number in international format with no `+` (for example `233240537358`).
