@@ -1,0 +1,154 @@
+/* Jofeg store: shop, cart, product details, wiring planner and WhatsApp ordering. */
+(function(J){
+const C=J.config, P=J.PRODUCTS, CATS=J.CATEGORIES, esc=J.esc, art=J.art;
+const $=s=>document.querySelector(s);
+const money=v=>C.CURRENCY+Number(v).toLocaleString('en-GH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const cat=id=>CATS.find(c=>c[0]==id)||['','',''];
+const wa=text=>`https://wa.me/${C.WHATSAPP}?text=${encodeURIComponent(text)}`;
+const tel=n=>'tel:+233'+n.replace(/\s/g,'').replace(/^0/,'');
+const icPhone='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3.5h3l1.5 4.5-2 1.2a11 11 0 0 0 7.3 7.3l1.2-2 4.5 1.5v3A2 2 0 0 1 18.5 21 16 16 0 0 1 3 5.5a2 2 0 0 1 2-2Z"/></svg>';
+const icPin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const icTok='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 3 2.5 5 5.5 5"/></svg>';
+
+/* ---------- storage (this browser only) ---------- */
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('jofeg-'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('jofeg-'+k,JSON.stringify(v))}catch(e){}}};
+let cart=store.get('cart',{});
+for(const k in cart){if(!byId[k]||!(cart[k]>0))delete cart[k]}
+const who=store.get('who',{});
+
+/* ---------- contact details from config ---------- */
+const tiktok=`https://www.tiktok.com/@${C.TIKTOK}`;
+$('#heroCalls').innerHTML=C.PHONES.map(n=>`<a href="${tel(n)}">${icPhone}${esc(n)}</a>`).join('');
+$('#contactInfo').innerHTML=C.PHONES.map((n,i)=>`<a href="${tel(n)}">${icPhone}<span><b>${esc(n)}</b><small>${i?'Call':'Call or WhatsApp'}</small></span></a>`).join('')
+  +`<div>${icPin}<span><b>${esc(C.LOCATION)}</b><small>Ahafo Region, Ghana</small></span></div><a href="${tiktok}">${icTok}<span><b>@${esc(C.TIKTOK)}</b><small>TikTok</small></span></a>`;
+$('#footContact').innerHTML=C.PHONES.map(n=>`<li><a href="${tel(n)}">${esc(n)}</a></li>`).join('')+`<li>${esc(C.LOCATION)}</li><li><a href="${tiktok}">TikTok @${esc(C.TIKTOK)}</a></li>`;
+document.querySelectorAll('.ph1').forEach(e=>e.textContent=C.PHONES[0]);
+$('#waFloat').href=wa('Hello Jofeg Engineering, I have a question.');
+$('#yr').textContent=new Date().getFullYear();
+
+/* ---------- shop ---------- */
+let filter='all',query='',sort='cat',limit=20;
+const controls=p=>{const q=cart[p.id]||0;return q
+  ?`<div class="qty"><button type="button" data-dec="${p.id}" aria-label="Remove one ${esc(p.n)}">−</button><span>${q}</span><button type="button" data-inc="${p.id}" aria-label="Add one ${esc(p.n)}">+</button></div>`
+  :`<button class="add" type="button" data-inc="${p.id}">Add to cart</button>`};
+const card=p=>`<article class="p"><button class="art" type="button" data-open="${p.id}" aria-label="Details for ${esc(p.n)}">${art(p)}<span class="cat">${esc(cat(p.c)[1])}</span></button><div class="b"><h3><a href="#p-${p.id}" data-open="${p.id}">${esc(p.n)}</a></h3><p class="spec">${esc(p.s)}</p><div class="row"><span class="price">${money(p.p)}</span><span data-ctl="${p.id}">${controls(p)}</span></div></div></article>`;
+function renderGrid(){
+  const words=query.toLowerCase().split(/\s+/).filter(Boolean);
+  const order=CATS.map(c=>c[0]);
+  let list=P.filter(p=>(filter=='all'||p.c==filter)&&words.every(w=>(p.n+' '+p.s+' '+cat(p.c)[1]).toLowerCase().includes(w)));
+  if(sort=='az')list.sort((a,b)=>a.n.localeCompare(b.n));
+  else if(sort=='low')list.sort((a,b)=>a.p-b.p);
+  else if(sort=='high')list.sort((a,b)=>b.p-a.p);
+  else list.sort((a,b)=>order.indexOf(a.c)-order.indexOf(b.c));
+  $('#count').textContent=`${list.length} ${list.length==1?'item':'items'}${filter!='all'?' in '+cat(filter)[1]:''}${query?` matching "${query}"`:''}`;
+  $('#catDesc').textContent=filter=='all'?'Home wiring materials first, plus lighting, tools and everyday appliances. Tap any item for details.':cat(filter)[3];
+  const shown=list.slice(0,limit),left=list.length-shown.length;
+  $('#more').hidden=!left;$('#more').textContent=`Show ${Math.min(left,20)} more (${left} left)`;
+  $('#grid').innerHTML=list.length?shown.map(card).join('')
+    :`<div class="empty" style="grid-column:1/-1">No items match. Try another word, or <a href="#contact" data-req="Bulk materials quote">send us your list</a>: we can source most electrical items.</div>`;
+}
+function renderChips(){
+  $('#chips').innerHTML=[['all','All items']].concat(CATS).map(c=>`<button type="button" data-cat="${c[0]}" aria-pressed="${filter==c[0]}">${esc(c[1])} <small>(${c[0]=='all'?P.length:P.filter(p=>p.c==c[0]).length})</small></button>`).join('');
+}
+$('#catTiles').innerHTML=CATS.map(c=>`<button type="button" data-cat="${c[0]}">${art(P.find(x=>x.c==c[0]))}<span>${esc(c[1])}</span></button>`).join('');
+$('#footCats').innerHTML=CATS.map(c=>`<li><a href="#shop" data-cat="${c[0]}">${esc(c[1])}</a></li>`).join('');
+
+/* ---------- cart ---------- */
+const orderText=()=>{const ids=Object.keys(cart),t=ids.reduce((s,k)=>s+cart[k]*byId[k].p,0);
+  return `Hello Jofeg Engineering, I would like to order:\n${ids.map(k=>`• ${cart[k]} × ${byId[k].n} (${money(byId[k].p*cart[k])})`).join('\n')}\n\nTotal: ${money(t)}\nName: ${$('#oName').value||'-'}\nPhone: ${$('#oPhone').value||'-'}\n${$('#oWhere').value}${$('#oLoc').value?' – '+$('#oLoc').value:''}`};
+function renderCart(){
+  const ids=Object.keys(cart);
+  const n=ids.reduce((s,k)=>s+cart[k],0), total=ids.reduce((s,k)=>s+cart[k]*byId[k].p,0);
+  $('#cartCount').textContent=n;$('#total').textContent=money(total);
+  $('#items').innerHTML=ids.length?ids.map(k=>{const p=byId[k];return `<div class="ci"><button class="mini" type="button" data-open="${k}" aria-label="Details">${art(p)}</button><div><b>${esc(p.n)}</b><small>${money(p.p)} each · ${money(p.p*cart[k])}</small></div><div class="qty"><button type="button" data-dec="${k}" aria-label="Remove one">−</button><span>${cart[k]}</span><button type="button" data-inc="${k}" aria-label="Add one">+</button></div></div>`}).join('')
+    :`<div class="empty" style="margin-top:16px">Your cart is empty.<br><a href="#shop" data-close>Browse the shop</a> or <a href="#plan" data-close>plan a house wiring</a>.</div>`;
+  const a=$('#orderWa');a.href=ids.length?wa(orderText()):'#shop';a.classList.toggle('off',!ids.length);
+  store.set('cart',cart);
+}
+function setQty(id,q){if(q>0)cart[id]=q;else delete cart[id];document.querySelectorAll(`[data-ctl="${id}"]`).forEach(el=>el.innerHTML=controls(byId[id]));renderCart()}
+let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2000)};
+const openCart=()=>{document.body.classList.add('open');$('#drawer').setAttribute('aria-hidden','false');renderCart();$('#cartClose').focus()};
+const closeCart=()=>{document.body.classList.remove('open');$('#drawer').setAttribute('aria-hidden','true')};
+['oName','oPhone','oLoc'].forEach(k=>{const el=$('#'+k);el.value=who[k]||'';el.addEventListener('input',()=>{who[k]=el.value;store.set('who',who);renderCart()})});
+$('#oWhere').addEventListener('change',renderCart);
+$('#cartOpen').onclick=openCart;$('#cartClose').onclick=$('#veil').onclick=closeCart;
+$('#orderWa').addEventListener('click',e=>{if(!Object.keys(cart).length){e.preventDefault();closeCart();$('#shop').scrollIntoView()}});
+$('#copyOrder').onclick=async()=>{if(!Object.keys(cart).length)return toast('Your cart is empty');try{await navigator.clipboard.writeText(orderText());toast('Order copied. Paste it into SMS or WhatsApp.')}catch(e){toast('Copy is not allowed here. Use the WhatsApp button.')}};
+let undo=null;
+$('#clearCart').onclick=()=>{if(!Object.keys(cart).length)return;undo={...cart};cart={};document.querySelectorAll('[data-ctl]').forEach(el=>el.innerHTML=controls(byId[el.dataset.ctl]));renderCart();
+  $('#items').insertAdjacentHTML('afterbegin','<p class="note" style="margin-top:14px">Cart emptied. <button class="link" type="button" id="undoClear">Undo</button></p>');
+  $('#undoClear').onclick=()=>{cart=undo;undo=null;renderGrid();renderCart()}};
+
+/* ---------- product details ---------- */
+let cur=null;
+function openProduct(id,push){
+  const p=byId[id];if(!p)return;cur=p;
+  $('#pdArt').innerHTML=art(p);$('#pdCat').textContent=cat(p.c)[1];$('#pdTitle').textContent=p.n;$('#pdSpec').textContent=p.s;
+  $('#pdDesc').textContent=cat(p.c)[3];$('#pdPrice').textContent=money(p.p);$('#pdQty').value=cart[id]||1;
+  $('#pdAdd').textContent=cart[id]?'Update cart':'Add to cart';
+  $('#pdAsk').href=wa(`Hello Jofeg Engineering, I have a question about: ${p.n} (${p.s}).`);
+  const rel=(J.RELATED[p.c]||[]).filter(r=>r!=id&&byId[r]).slice(0,4);
+  $('#pdRel').innerHTML=rel.map(r=>{const q=byId[r];return `<button type="button" class="relc" data-open="${r}">${art(q)}<span>${esc(q.n)}</span><b>${money(q.p)}</b></button>`}).join('');
+  $('#pd').hidden=false;document.body.classList.add('modal');$('#pdClose').focus();
+  if(push&&location.hash!='#p-'+id)history.replaceState(null,'','#p-'+id);
+}
+function closeProduct(){$('#pd').hidden=true;document.body.classList.remove('modal');if(location.hash.startsWith('#p-'))history.replaceState(null,'','#shop');cur=null}
+$('#pdClose').onclick=closeProduct;
+$('#pd').addEventListener('click',e=>{if(e.target.id=='pd')closeProduct()});
+const pq=()=>Math.max(1,parseInt($('#pdQty').value,10)||1);
+$('#pdMinus').onclick=()=>$('#pdQty').value=Math.max(1,pq()-1);
+$('#pdPlus').onclick=()=>$('#pdQty').value=pq()+1;
+$('#pdAdd').onclick=()=>{setQty(cur.id,pq());toast(`${pq()} × ${cur.n} in your cart`);closeProduct()};
+
+/* ---------- wiring planner ---------- */
+const pf={bedrooms:'pBed',rooms:'pRoom',outside:'pOut',acs:'pAc'};
+const saved=store.get('plan',null);if(saved)for(const k in pf)if(saved[k]!=null)$('#'+pf[k]).value=saved[k];
+let plan=null;
+function renderPlan(){
+  const v={};for(const k in pf)v[k]=Math.max(0,parseInt($('#'+pf[k]).value,10)||0);
+  store.set('plan',v);plan=J.estimate(v);
+  const total=plan.items.reduce((s,[id,q])=>s+q*byId[id].p,0);
+  $('#planSum').innerHTML=`<div><b>${plan.lights}</b>light points</div><div><b>${plan.sockets}</b>sockets</div><div><b>${plan.ways}</b>board ways</div>`;
+  $('#planRows').innerHTML=plan.items.map(([id,q,why])=>`<tr><td><button class="link" type="button" data-open="${id}">${esc(byId[id].n)}</button></td><td>${esc(why)}</td><td class="n">${q}</td><td class="n">${money(q*byId[id].p)}</td></tr>`).join('');
+  $('#planTotal').textContent=money(total);
+  $('#planWa').href=wa(`Hello Jofeg Engineering, please quote materials and labour for wiring a house:\n${v.bedrooms} bedrooms, ${v.rooms} other rooms, ${v.outside} outside lights, ${v.acs} AC units.\n\nPlanner list:\n${plan.items.map(([id,q])=>`• ${q} × ${byId[id].n}`).join('\n')}\n\nEstimated materials: ${money(total)}`);
+}
+$('#planForm').addEventListener('input',renderPlan);
+$('#planForm').addEventListener('submit',e=>e.preventDefault());
+$('#planAdd').onclick=()=>{for(const [id,q] of plan.items)cart[id]=(cart[id]||0)+q;renderGrid();renderCart();toast(`${plan.items.length} planner items added to your cart`);openCart()};
+
+/* ---------- services and request form ---------- */
+const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+$('#sgrid').innerHTML=J.SERVICES.map(([t,img,list,d])=>`<article class="s"><div class="pic">${img?`<img src="${img}" alt="" loading="lazy">`:ic(d)}</div><div class="b"><h3>${esc(t)}</h3><ul>${list.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><a class="btn" href="#contact" data-req="${esc(t)}">Request this service</a></div></article>`).join('');
+$('#rSvc').innerHTML=J.SERVICES.map(s=>`<option>${esc(s[0])}</option>`).join('')+'<option>Bulk materials quote</option><option>Something else</option>';
+$('#req').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('#rName').value.trim(),phone=$('#rPhone').value.trim(),note=$('#reqNote');
+  if(!name||!phone){note.textContent='Please add your name and phone number so we can reach you.';note.classList.add('err');(name?$('#rPhone'):$('#rName')).focus();return}
+  note.classList.remove('err');note.textContent='Opening WhatsApp with your request…';
+  const a=document.createElement('a');a.href=wa(`Hello Jofeg Engineering, I need: ${$('#rSvc').value}\nName: ${name}\nPhone: ${phone}\nLocation: ${$('#rLoc').value||'-'}\n\n${$('#rMsg').value}`);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>{note.textContent=`If WhatsApp did not open, call us on ${C.PHONES.join(' or ')}.`},1500);
+});
+
+/* ---------- one click handler for the whole page ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target;
+  const inc=t.closest('[data-inc]'),dec=t.closest('[data-dec]'),c=t.closest('[data-cat]'),op=t.closest('[data-open]'),rq=t.closest('[data-req]'),st=t.closest('[data-step]');
+  if(inc){const id=inc.dataset.inc,first=!cart[id];setQty(id,(cart[id]||0)+1);if(first)toast(`Added: ${byId[id].n}`)}
+  else if(dec){const id=dec.dataset.dec;setQty(id,(cart[id]||0)-1)}
+  else if(op){e.preventDefault();if(!$('#pd').hidden&&cur)closeProduct();openProduct(op.dataset.open,true)}
+  else if(c){filter=c.dataset.cat;limit=20;renderChips();renderGrid();if(!c.closest('#chips')){e.preventDefault();$('#shop').scrollIntoView()}}
+  else if(st){const el=$('#'+st.dataset.step);el.value=Math.max(0,(parseInt(el.value,10)||0)+ +st.dataset.d);renderPlan()}
+  if(rq){$('#rSvc').value=rq.dataset.req}
+  if(t.closest('[data-close]'))closeCart();
+});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#pd').hidden)closeProduct();else closeCart()}});
+$('#q').addEventListener('input',e=>{query=e.target.value.trim();limit=20;renderGrid()});
+$('#more').onclick=()=>{limit+=20;renderGrid()};
+$('#sort').addEventListener('change',e=>{sort=e.target.value;renderGrid()});
+const route=()=>{const m=location.hash.match(/^#p-([\w-]+)$/);if(m&&byId[m[1]])openProduct(m[1],false)};
+window.addEventListener('hashchange',route);
+
+renderChips();renderGrid();renderCart();renderPlan();route();
+})(window.Jofeg);
