@@ -82,6 +82,11 @@ svg{flex:none}
 .hero{position:relative;color:#fff;overflow:hidden;isolation:isolate;
   background:radial-gradient(900px 500px at 85% 10%,#1e56b0aa,transparent 60%),radial-gradient(700px 420px at 100% 100%,#f3702155,transparent 60%),radial-gradient(600px 400px at 0% 0%,#123c7d,transparent 70%),linear-gradient(160deg,#0b2d63,#061a3d 70%)}
 .hero::before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse 70% 80% at 70% 40%,#000 20%,transparent 75%);mask-image:radial-gradient(ellipse 70% 80% at 70% 40%,#000 20%,transparent 75%)}
+/* the diagonal orange stripe from the first design: a bright band with a lighter navy panel behind the photo, and a soft glint running along it */
+.hero::after{content:"";position:absolute;z-index:-1;top:-12%;bottom:-12%;left:63%;right:-40%;transform:skewX(-22deg);transform-origin:50% 50%;
+  background:linear-gradient(180deg,transparent 0,#fff9 50%,transparent 100%) 0 -60%/16px 38% no-repeat,linear-gradient(90deg,#ff8a3d,#f37021 70%,#e2560a) 0 0/16px 100% no-repeat,linear-gradient(90deg,#ffffff12,#ffffff05 60%,transparent);
+  box-shadow:-10px 0 40px -6px #f3702166;animation:glint 5s ease-in-out infinite}
+@keyframes glint{0%{background-position:0 -60%,0 0,0 0}60%,100%{background-position:0 160%,0 0,0 0}}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(28px,5vw,72px);align-items:center;padding-block:clamp(48px,6vw,88px) clamp(96px,9vw,130px)}
 .pill{display:inline-flex;align-items:center;gap:10px;margin:0 0 22px;padding:7px 14px 7px 10px;border-radius:99px;background:#ffffff12;border:1px solid #ffffff26;font-size:14px;font-weight:600;color:#dbe4f5}
 .pill i{width:9px;height:9px;border-radius:50%;background:#2bd06b;box-shadow:0 0 0 4px #2bd06b33;animation:pulse 2.4s infinite}
@@ -395,6 +400,8 @@ body.modal,body.open{overflow:hidden}
   .cartbtn{display:none}
   /* hero: compact copy, then the photo as a wide card */
   .hero .wrap{padding-block:30px 92px;gap:26px}
+  .hero::after{top:0;bottom:0;left:66%;transform:skewX(-14deg);-webkit-mask-image:linear-gradient(180deg,transparent 46%,#000 58%);mask-image:linear-gradient(180deg,transparent 54%,#000 64%)}
+  .hvis{margin-top:14px}
   .pill{font-size:12.5px;margin-bottom:16px}
   .hero h1{font-size:clamp(34px,10vw,44px)}
   .hero .lead{margin:14px 0 20px;font-size:16px}
