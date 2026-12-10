@@ -30,69 +30,89 @@
 </head>
 <body>
 <a class="skip" href="#shop">Skip to the shop</a>
+<div class="util"><div class="wrap"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Ahafo Kenyasi, Ghana</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l3.5 3.5V16H13"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></svg>Pickup or delivery</span><span class="ml"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h3l1.5 4.5-2 1.2a11 11 0 0 0 7.3 7.3l1.2-2 4.5 1.5v3A2 2 0 0 1 18.5 21 16 16 0 0 1 3 5.5a2 2 0 0 1 2-2Z"/></svg><a href="tel:+233240537358">024 053 7358</a></span><a class="utilwa" href="https://wa.me/233240537358" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.9L2.3 21.8l4.8-1.3A9.8 9.8 0 1 0 12 2.2Zm0 1.8a8 8 0 1 1-4.1 14.9l-.3-.2-2.8.8.8-2.7-.2-.3A8 8 0 0 1 12 4Z"/><path fill="currentColor" d="M8.6 7.2c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.5-.1-.7.2l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.5Z"/></svg>Order on WhatsApp</a></div></div>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#home" aria-label="Jofeg Engineering Enterprise, back to top"><img src="assets/img/mark.png" alt="" width="44" height="44"><span><b>JOFEG</b><small>ENGINEERING ENTERPRISE</small></span></a>
-    <button class="menubtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Menu"><span></span></button>
     <nav class="nav" id="mainNav" aria-label="Main">
       <a href="#shop">Shop</a><a href="#plan">Wiring planner</a><a href="#services">Services</a><a href="#about">About</a><a href="#faq">FAQ</a><a href="#contact">Contact</a>
     </nav>
-    <button class="cartbtn" id="cartOpen" type="button" aria-label="Open cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>Cart <em id="cartCount">0</em></button>
+    <a class="callbtn" href="tel:+233240537358" aria-label="Call Jofeg on 024 053 7358"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h3l1.5 4.5-2 1.2a11 11 0 0 0 7.3 7.3l1.2-2 4.5 1.5v3A2 2 0 0 1 18.5 21 16 16 0 0 1 3 5.5a2 2 0 0 1 2-2Z"/></svg><span>024 053 7358</span></a>
+    <button class="cartbtn" id="cartOpen" type="button" aria-label="Open cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span class="lbl">Cart</span> <em class="cartCount" id="cartCount">0</em></button>
+    <button class="menubtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Menu"><span></span></button>
   </div>
 </header>
 
 <main>
 <section class="hero" id="home">
   <div class="wrap">
-    <div>
-      <h1><span>Everything for your wiring,</span><span>and the experts to fit it.</span></h1>
-      <p class="lead">Jofeg Engineering Enterprise supplies quality cables, switches, sockets, breakers, distribution boards, lighting and appliances, and installs them properly. Order online, confirm on WhatsApp, then pick up in Ahafo Kenyasi or have it delivered.</p>
-      <div class="btns">
-        <a class="btn" href="#shop">Shop electrical parts</a>
-        <a class="btn ghost" href="#plan">Plan a house wiring</a>
+    <div class="hcopy">
+      <p class="pill"><i></i>Electrical store &amp; electricians in Ahafo Kenyasi</p>
+      <h1>Everything for your wiring, <em>and the experts to fit it.</em></h1>
+      <p class="lead">Quality cables, switches, sockets, breakers, boards, lighting and appliances, installed properly by our own electricians. Order online and confirm on WhatsApp.</p>
+      <form class="hsearch" id="heroSearch" role="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="hq" type="search" placeholder="Search cables, sockets, breakers…" aria-label="Search the shop" autocomplete="off">
+        <button class="btn" type="submit">Search</button>
+      </form>
+      <div class="popular"><span>Popular:</span><button type="button" data-search="cable">Cables</button><button type="button" data-search="socket">Sockets</button><button type="button" data-search="MCB">Breakers</button><button type="button" data-search="LED">LED bulbs</button></div>
+      <div class="btns hbtns">
+        <a class="btn" href="#shop">Shop electrical parts <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn glass" href="#plan">Plan a house wiring</a>
       </div>
       <div class="calls" id="heroCalls"></div>
     </div>
-    <div class="photo">
-      <img src="assets/img/hero.jpg" alt="Jofeg electrician wiring a distribution board" width="365" height="425">
-      <div class="tag"><b>Powering homes</b>and businesses with expertise</div>
+    <div class="hvis">
+      <div class="photo">
+        <img src="assets/img/hero.jpg" alt="Jofeg electrician wiring a distribution board" width="365" height="425">
+      </div>
+      <div class="float f1"><span class="fi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6Z"/><path d="M8.8 12l2.2 2.2 4.4-4.4"/></svg></span><span><b>Safe, tidy installs</b><small>Homes, shops &amp; industry</small></span></div>
+      <div class="float f2"><span class="fi wa"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.9L2.3 21.8l4.8-1.3A9.8 9.8 0 1 0 12 2.2Zm0 1.8a8 8 0 1 1-4.1 14.9l-.3-.2-2.8.8.8-2.7-.2-.3A8 8 0 0 1 12 4Z"/><path fill="currentColor" d="M8.6 7.2c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.5-.1-.7.2l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.5Z"/></svg></span><span><b>Order on WhatsApp</b><small>We confirm before you pay</small></span></div>
+      <div class="float f3"><b id="statProducts">75+</b><small>products to choose from</small></div>
     </div>
   </div>
 </section>
 
 <div class="trust" aria-label="Why buy from Jofeg">
   <div class="wrap">
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 21l5-3 5 3-1.5-7"/></svg><span><b>Quality products</b>Materials electricians trust</span></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 9h4l3.5 3.5V16H13"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></svg><span><b>Timely delivery</b>Or pick up in Kenyasi</span></div>
-    <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6Z"/><path d="M8.8 12l2.2 2.2 4.4-4.4"/></svg><span><b>Expert advice</b>Ask before you buy</span></div>
-    <div><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.9L2.3 21.8l4.8-1.3A9.8 9.8 0 1 0 12 2.2Zm0 1.8a8 8 0 1 1-4.1 14.9l-.3-.2-2.8.8.8-2.7-.2-.3A8 8 0 0 1 12 4Z"/></svg><span><b>Order on WhatsApp</b>We confirm before you pay</span></div>
+    <div class="reveal"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 21l5-3 5 3-1.5-7"/></svg></span><span><b>Quality products</b>Materials electricians trust</span></div>
+    <div class="reveal"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l3.5 3.5V16H13"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></svg></span><span><b>Timely delivery</b>Or pick up in Kenyasi</span></div>
+    <div class="reveal"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6Z"/><path d="M8.8 12l2.2 2.2 4.4-4.4"/></svg></span><span><b>Expert advice</b>Ask before you buy</span></div>
+    <div class="reveal"><span class="ti"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.9L2.3 21.8l4.8-1.3A9.8 9.8 0 1 0 12 2.2Zm0 1.8a8 8 0 1 1-4.1 14.9l-.3-.2-2.8.8.8-2.7-.2-.3A8 8 0 0 1 12 4Z"/><path fill="currentColor" d="M8.6 7.2c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.5-.1-.7.2l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.5Z"/></svg></span><span><b>Easy ordering</b>Confirm on WhatsApp</span></div>
   </div>
 </div>
 
-<div class="cats" aria-label="Shop by category"><div class="wrap" id="catTiles"></div></div>
+<section class="catsec" aria-labelledby="catH">
+  <div class="wrap">
+    <div class="head"><div><p class="eyebrow">Browse</p><h2 id="catH">Shop by category</h2></div><a class="more" href="#shop">See all products <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    <div class="cats" id="catTiles"></div>
+  </div>
+</section>
 
-<section class="band" id="shop">
+<section class="band shop" id="shop">
   <div class="wrap">
     <div class="head">
-      <div><h2>Shop electrical parts and appliances</h2><p id="catDesc">Home wiring materials first, plus lighting, tools and everyday appliances. Tap any item for details.</p></div>
+      <div><p class="eyebrow">Shop</p><h2>Electrical parts &amp; appliances</h2><p id="catDesc">Home wiring materials first, plus lighting, tools and everyday appliances. Tap any item for details.</p></div>
     </div>
-    <div class="tools">
-      <input id="q" type="search" placeholder="Search cables, sockets, breakers…" aria-label="Search products" autocomplete="off">
-      <select id="sort" aria-label="Sort products"><option value="cat">Sort: by category</option><option value="az">Name A to Z</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option></select>
+    <div class="toolbar">
+      <div class="tools">
+        <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" type="search" placeholder="Search cables, sockets, breakers…" aria-label="Search products" autocomplete="off"></label>
+        <select id="sort" aria-label="Sort products"><option value="cat">Featured</option><option value="az">Name A to Z</option><option value="low">Lowest price</option><option value="high">Highest price</option></select>
+      </div>
+      <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
     </div>
-    <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
     <p class="count" id="count"></p>
     <div class="grid" id="grid"></div>
     <div class="morewrap"><button class="btn line" type="button" id="more" hidden>Show more</button></div>
-    <p class="note mt">Can't find an item? <a href="#contact" data-req="Bulk materials quote">Send us your list</a> and we will source it.</p>
+    <div class="source reveal"><span class="si"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/></svg></span><div><b>Can't find an item?</b><span>Send us your list and we will source it, including bulk orders for contractors.</span></div><a class="btn" href="#contact" data-req="Bulk materials quote">Send your list</a></div>
   </div>
 </section>
 
 <section class="band plan" id="plan">
   <div class="wrap">
-    <div class="head"><div><h2>Plan the wiring for a house</h2><p>Answer four questions and get a starting materials list. Add it all to your cart, or send it to us and we will check it and give you a full quote.</p></div></div>
+    <div class="head"><div><p class="eyebrow">Wiring planner</p><h2>Plan the wiring for a house</h2><p>Answer four questions and get a starting materials list. Add it all to your cart, or send it to us and we will check it and give you a full quote.</p></div></div>
     <div class="pgrid">
       <form class="pform" id="planForm" novalidate>
+        <p class="ptitle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11z"/><path d="M9 20v-6h6v6"/></svg>Your building</p>
         <div class="stepper"><label for="pBed">Bedrooms</label><div class="qty big"><button type="button" data-step="pBed" data-d="-1" aria-label="Fewer bedrooms">−</button><input id="pBed" type="number" min="0" max="20" value="3" inputmode="numeric"><button type="button" data-step="pBed" data-d="1" aria-label="More bedrooms">+</button></div></div>
         <div class="stepper"><label for="pRoom">Other rooms<small>hall, kitchen, bath, store</small></label><div class="qty big"><button type="button" data-step="pRoom" data-d="-1" aria-label="Fewer rooms">−</button><input id="pRoom" type="number" min="0" max="30" value="4" inputmode="numeric"><button type="button" data-step="pRoom" data-d="1" aria-label="More rooms">+</button></div></div>
         <div class="stepper"><label for="pOut">Outside lights</label><div class="qty big"><button type="button" data-step="pOut" data-d="-1" aria-label="Fewer outside lights">−</button><input id="pOut" type="number" min="0" max="30" value="2" inputmode="numeric"><button type="button" data-step="pOut" data-d="1" aria-label="More outside lights">+</button></div></div>
@@ -102,7 +122,7 @@
       <div class="pres">
         <div class="ptable scroll"><table class="stack"><thead><tr><th>Item</th><th>What for</th><th class="n">Qty</th><th class="n">Cost</th></tr></thead><tbody id="planRows"></tbody></table></div>
         <div class="pfoot"><div class="tot"><span>Estimated materials</span><span id="planTotal"></span></div>
-          <div class="btns"><button class="btn" type="button" id="planAdd">Add all to cart</button><a class="btn wa" id="planWa" href="#" target="_blank" rel="noopener">Ask for a full quote</a></div>
+          <div class="btns"><button class="btn" type="button" id="planAdd">Add all to cart</button><a class="btn wa" id="planWa" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.9L2.3 21.8l4.8-1.3A9.8 9.8 0 1 0 12 2.2Zm0 1.8a8 8 0 1 1-4.1 14.9l-.3-.2-2.8.8.8-2.7-.2-.3A8 8 0 0 1 12 4Z"/><path fill="currentColor" d="M8.6 7.2c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.5-.1-.7.2l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.5Z"/></svg>Ask for a full quote</a></div>
           <p class="note">A rough guide for planning. Real quantities depend on the building layout; our electricians confirm them on site.</p></div>
       </div>
     </div>
@@ -111,35 +131,42 @@
 
 <section class="band svc" id="services">
   <div class="wrap">
-    <div class="head"><div><h2>Our engineering services</h2><p>Qualified electricians for homes, shops, schools, churches, clinics and industry. Tell us the job and we will come and assess it.</p></div></div>
+    <div class="head"><div><p class="eyebrow">Services</p><h2>Our engineering services</h2><p>Qualified electricians for homes, shops, schools, churches, clinics and industry. Tell us the job and we will come and assess it.</p></div><a class="btn" href="#contact">Request a service</a></div>
     <div class="sgrid" id="sgrid"></div>
-    <div class="why">
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6Z"/><path d="M8.8 12l2.2 2.2 4.4-4.4"/></svg>Professional service</div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 21l5-3 5 3-1.5-7"/></svg>Quality products</div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M2 6h11v10H2zM13 9h4l3.5 3.5V16H13"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></svg>Timely delivery</div>
-      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Customer satisfaction</div>
-    </div>
   </div>
 </section>
 
-<section class="band" id="about">
+<section class="band steps" aria-labelledby="stepsH">
+  <div class="wrap">
+    <div class="head center"><div><p class="eyebrow">How it works</p><h2 id="stepsH">Order in three easy steps</h2></div></div>
+    <ol class="sgrid3">
+      <li class="reveal"><span class="sn">1</span><span class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg></span><h3>Pick your items</h3><p>Add parts to your cart, or let the wiring planner build the list for you.</p></li>
+      <li class="reveal"><span class="sn">2</span><span class="sico"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.9L2.3 21.8l4.8-1.3A9.8 9.8 0 1 0 12 2.2Zm0 1.8a8 8 0 1 1-4.1 14.9l-.3-.2-2.8.8.8-2.7-.2-.3A8 8 0 0 1 12 4Z"/><path fill="currentColor" d="M8.6 7.2c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.5-.1-.7.2l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.5Z"/></svg></span><h3>Send on WhatsApp</h3><p>Your order opens in WhatsApp. We confirm stock, the final price and delivery.</p></li>
+      <li class="reveal"><span class="sn">3</span><span class="sico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l3.5 3.5V16H13"/><circle cx="6" cy="17.5" r="2"/><circle cx="17" cy="17.5" r="2"/></svg></span><h3>Pickup or delivery</h3><p>Collect in Ahafo Kenyasi or have it delivered. Pay by mobile money or cash.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="band about" id="about">
   <div class="wrap serve">
-    <div>
+    <div class="reveal">
+      <p class="eyebrow">About Jofeg</p>
       <h2>Your trusted partner for quality electrical solutions</h2>
       <p>Jofeg Engineering Enterprise is an electrical engineering business based in Ahafo Kenyasi. We wire new buildings, maintain panels, find faults, install air conditioners and backup power, and we stock the materials electricians and homeowners need, so one call gets you both the parts and the people.</p>
-      <p>Reliable services. Superior quality. Total satisfaction.</p>
+      <ul class="ticks"><li>Reliable services</li><li>Superior quality</li><li>Total satisfaction</li></ul>
       <div class="btns"><a class="btn" href="#contact">Talk to us</a><a class="btn line" id="tiktokBtn" href="https://www.tiktok.com/@JofegEngineering" target="_blank" rel="noopener">Follow @JofegEngineering</a></div>
     </div>
-    <div>
-      <h3 style="margin-bottom:14px">Who we serve</h3>
-      <div class="who"><span>Homes</span><span>Businesses</span><span>Shops</span><span>Schools</span><span>Churches</span><span>Clinics</span></div>
+    <div class="whocard reveal">
+      <img src="assets/img/logo-full.jpg" alt="Jofeg Engineering Enterprise logo" width="1024" height="340" loading="lazy">
+      <h3>Who we serve</h3>
+      <div class="who"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg>Homes</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>Businesses</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>Shops</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11z"/><path d="M9 20v-6h6v6"/></svg>Schools</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Churches</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7.5 3v5.5c0 4.6-3.2 8.3-7.5 9.5-4.3-1.2-7.5-4.9-7.5-9.5V6Z"/><path d="M8.8 12l2.2 2.2 4.4-4.4"/></svg>Clinics</span></div>
     </div>
   </div>
 </section>
 
 <section class="band faqband" id="faq">
   <div class="wrap faqgrid">
-    <div><h2>Questions customers ask</h2><p class="note" style="font-size:16px;margin-top:10px">Anything else? Call <span class="ph1"></span> or message us on WhatsApp.</p></div>
+    <div><p class="eyebrow">FAQ</p><h2>Questions customers ask</h2><p class="note big">Anything else? Call <span class="ph1"></span> or message us on WhatsApp.</p></div>
     <div class="faq">
       <details open><summary>How do I order?</summary><p>Add items to your cart, then press "Send order on WhatsApp". Your list opens in WhatsApp, ready to send. We reply to confirm stock, the final price and delivery before you pay anything.</p></details>
       <details><summary>How do I pay?</summary><p>We agree payment with you when we confirm your order, by mobile money or cash on pickup or delivery.</p></details>
@@ -151,9 +178,16 @@
   </div>
 </section>
 
+<section class="cta" aria-label="Call us">
+  <div class="wrap">
+    <div><h2>Need an electrician or materials today?</h2><p>Call or WhatsApp our team. We will advise you on the right parts and the right job.</p></div>
+    <div class="btns"><a class="btn white" href="tel:+233240537358"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3.5h3l1.5 4.5-2 1.2a11 11 0 0 0 7.3 7.3l1.2-2 4.5 1.5v3A2 2 0 0 1 18.5 21 16 16 0 0 1 3 5.5a2 2 0 0 1 2-2Z"/></svg>024 053 7358</a><a class="btn wa" href="https://wa.me/233240537358" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.9L2.3 21.8l4.8-1.3A9.8 9.8 0 1 0 12 2.2Zm0 1.8a8 8 0 1 1-4.1 14.9l-.3-.2-2.8.8.8-2.7-.2-.3A8 8 0 0 1 12 4Z"/><path fill="currentColor" d="M8.6 7.2c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.5-.1-.7.2l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.5Z"/></svg>Chat on WhatsApp</a></div>
+  </div>
+</section>
+
 <section class="band contact" id="contact">
   <div class="wrap">
-    <div class="head"><div><h2>Request a service or a quote</h2><p>Send your request and it opens in WhatsApp, ready to send to our team. You can also call us directly.</p></div></div>
+    <div class="head"><div><p class="eyebrow">Contact</p><h2>Request a service or a quote</h2><p>Send your request and it opens in WhatsApp, ready to send to our team. You can also call us directly.</p></div></div>
     <div class="cgrid">
       <div class="info" id="contactInfo"></div>
       <form id="req" novalidate>
@@ -167,7 +201,7 @@
         </div>
         <label for="rMsg">Describe the job or paste your materials list<textarea id="rMsg" placeholder="e.g. Wiring a new 3-bedroom house, need a quote for materials and labour"></textarea></label>
         <p class="note" id="reqNote">We reply on WhatsApp or by phone.</p>
-        <button class="btn wa" type="submit"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.9L2.3 21.8l4.8-1.3A9.8 9.8 0 1 0 12 2.2Zm0 1.8a8 8 0 1 1-4.1 14.9l-.3-.2-2.8.8.8-2.7-.2-.3A8 8 0 0 1 12 4Z"/></svg>Send request on WhatsApp</button>
+        <button class="btn wa" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2a9.8 9.8 0 0 0-8.4 14.9L2.3 21.8l4.8-1.3A9.8 9.8 0 1 0 12 2.2Zm0 1.8a8 8 0 1 1-4.1 14.9l-.3-.2-2.8.8.8-2.7-.2-.3A8 8 0 0 1 12 4Z"/><path fill="currentColor" d="M8.6 7.2c-.2 0-.5 0-.7.3-.3.3-.9.9-.9 2.2s1 2.6 1.1 2.8c.1.2 1.9 3 4.7 4.1 2.3.9 2.8.7 3.3.7.5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3l-1.9-.9c-.3-.1-.5-.1-.7.2l-.8 1c-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.2-1.4-.8-.7-1.4-1.6-1.5-1.9-.2-.3 0-.4.1-.6l.4-.5.3-.5c.1-.2 0-.4 0-.5l-.9-2.1c-.2-.5-.4-.5-.6-.5h-.5Z"/></svg>Send request on WhatsApp</button>
       </form>
     </div>
   </div>
@@ -176,12 +210,21 @@
 
 <footer>
   <div class="wrap">
-    <div><a class="brand" href="#home"><img src="assets/img/mark.png" alt="" width="44" height="44"><span><b>JOFEG</b><small>ENGINEERING ENTERPRISE</small></span></a><p>Powering homes and businesses with expertise. Electrical materials, installation, maintenance and backup power in Ahafo Kenyasi.</p></div>
+    <div class="fbrand"><a class="brand" href="#home"><img src="assets/img/mark.png" alt="" width="44" height="44"><span><b>JOFEG</b><small>ENGINEERING ENTERPRISE</small></span></a><p>Powering homes and businesses with expertise. Electrical materials, installation, maintenance and backup power in Ahafo Kenyasi.</p></div>
     <div><h3>Shop</h3><ul id="footCats"></ul></div>
+    <div><h3>Company</h3><ul><li><a href="#services">Services</a></li><li><a href="#plan">Wiring planner</a></li><li><a href="#about">About us</a></li><li><a href="#faq">FAQ</a></li></ul></div>
     <div><h3>Contact</h3><ul id="footContact"></ul></div>
   </div>
   <div class="foot2">&copy; <span id="yr">2026</span> Jofeg Engineering Enterprise. All rights reserved.</div>
 </footer>
+
+<nav class="tabbar" aria-label="Quick links">
+  <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg><span>Home</span></a>
+  <a href="#shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Shop</span></a>
+  <a href="#plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11z"/><path d="M9 20v-6h6v6"/></svg><span>Planner</span></a>
+  <a href="#services"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0 5 5L12 19a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/></svg><span>Services</span></a>
+  <button type="button" data-cart aria-label="Open cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><em class="cartCount">0</em><span>Cart</span></button>
+</nav>
 
 <!-- cart drawer -->
 <div class="veil" id="veil"></div>
