@@ -25,7 +25,7 @@ const tiktok=`https://www.tiktok.com/@${C.TIKTOK}`;
 $('#heroCalls').innerHTML=C.PHONES.map(n=>`<a href="${tel(n)}">${icPhone}${esc(n)}</a>`).join('');
 $('#contactInfo').innerHTML=C.PHONES.map((n,i)=>`<a href="${tel(n)}">${icPhone}<span><b>${esc(n)}</b><small>${i?'Call':'Call or WhatsApp'}</small></span></a>`).join('')
   +`<div>${icPin}<span><b>${esc(C.LOCATION)}</b><small>Ahafo Region, Ghana</small></span></div><a href="${tiktok}">${icTok}<span><b>@${esc(C.TIKTOK)}</b><small>TikTok</small></span></a>`;
-$('#footContact').innerHTML=C.PHONES.map(n=>`<li><a href="${tel(n)}">${esc(n)}</a></li>`).join('')+`<li>${esc(C.LOCATION)}</li><li><a href="${tiktok}">TikTok @${esc(C.TIKTOK)}</a></li>`;
+$('#footContact').innerHTML=C.PHONES.map(n=>`<li><a href="${tel(n)}">${esc(n)}</a></li>`).join('')+`<li><a href="https://wa.me/${C.WHATSAPP}" target="_blank" rel="noopener">WhatsApp us</a></li><li>${esc(C.LOCATION)}</li><li><a href="${tiktok}" target="_blank" rel="noopener">TikTok @${esc(C.TIKTOK)}</a></li>`;
 document.querySelectorAll('.ph1').forEach(e=>e.textContent=C.PHONES[0]);
 $('#waFloat').href=wa('Hello Jofeg Engineering, I have a question.');
 $('#yr').textContent=new Date().getFullYear();
@@ -65,8 +65,8 @@ const orderText=()=>{const ids=Object.keys(cart),t=ids.reduce((s,k)=>s+cart[k]*b
 function renderCart(){
   const ids=Object.keys(cart);
   const n=ids.reduce((s,k)=>s+cart[k],0), total=ids.reduce((s,k)=>s+cart[k]*byId[k].p,0);
-  document.querySelectorAll('.cartCount').forEach(e=>{e.textContent=n;e.classList.toggle('has',n>0)});$('#cartOpen').setAttribute('aria-label',`Open cart, ${n} ${n==1?'item':'items'}`);$('#total').textContent=money(total);
-  $('#items').innerHTML=ids.length?ids.map(k=>{const p=byId[k];return `<div class="ci"><button class="mini" type="button" data-open="${k}" aria-label="Details">${art(p)}</button><div><b>${esc(p.n)}</b><small>${money(p.p)} each · ${money(p.p*cart[k])}</small></div><div class="qty"><button type="button" data-dec="${k}" aria-label="Remove one">−</button><span>${cart[k]}</span><button type="button" data-inc="${k}" aria-label="Add one">+</button></div></div>`}).join('')
+  document.querySelectorAll('.cartCount').forEach(e=>{e.textContent=n;e.classList.toggle('has',n>0)});$('#cartOpen').setAttribute('aria-label',`Open cart, ${n} ${n==1?'item':'items'}`);$('#total').textContent=money(total);$('#cartN').textContent=n?`(${n} ${n==1?'item':'items'})`:'';
+  $('#items').innerHTML=ids.length?ids.map(k=>{const p=byId[k];return `<div class="ci"><button class="mini" type="button" data-open="${k}" aria-label="Details">${art(p)}</button><div><b>${esc(p.n)}</b><small>${money(p.p)} each</small><strong>${money(p.p*cart[k])}</strong></div><div class="qty"><button type="button" data-dec="${k}" aria-label="Remove one">−</button><span>${cart[k]}</span><button type="button" data-inc="${k}" aria-label="Add one">+</button></div></div>`}).join('')
     :`<div class="empty" style="margin-top:16px">Your cart is empty.<br><a href="#shop" data-close>Browse the shop</a> or <a href="#plan" data-close>plan a house wiring</a>.</div>`;
   const a=$('#orderWa');a.href=ids.length?wa(orderText()):'#shop';a.classList.toggle('off',!ids.length);
   store.set('cart',cart);
@@ -115,6 +115,9 @@ function openProduct(id,push){
 function closeProduct(){$('#pd').hidden=true;document.body.classList.remove('modal');if(location.hash.startsWith('#p-'))history.replaceState(null,'','#shop');cur=null;if(lastFocus&&document.contains(lastFocus))lastFocus.focus({preventScroll:true})}
 $('#pd').addEventListener('keydown',e=>{if(e.key!='Tab')return;const f=[...$('#pd').querySelectorAll('button,a[href],input')].filter(x=>x.offsetParent);const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement==a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement==z){e.preventDefault();a.focus()}});
 $('#pdClose').onclick=closeProduct;
+$('#pdShare').onclick=async()=>{if(!cur)return;const url=location.href.split('#')[0].split('?')[0]+'#p-'+cur.id,text=`${cur.n} at Jofeg Engineering`;
+  if(navigator.share){try{await navigator.share({title:text,text,url})}catch(e){}return}
+  try{await navigator.clipboard.writeText(url);toast('Link copied. Paste it to share.')}catch(e){window.open(wa(text+': '+url),'_blank','noopener')}};
 $('#pd').addEventListener('click',e=>{if(e.target.id=='pd')closeProduct()});
 const pq=()=>Math.max(1,parseInt($('#pdQty').value,10)||1);
 $('#pdMinus').onclick=()=>$('#pdQty').value=Math.max(1,pq()-1);
@@ -124,17 +127,21 @@ $('#pdAdd').onclick=()=>{setQty(cur.id,pq());toast(`${pq()} × ${cur.n} in your 
 /* ---------- wiring planner ---------- */
 const pf={bedrooms:'pBed',rooms:'pRoom',outside:'pOut',acs:'pAc'};
 const saved=store.get('plan',null);if(saved)for(const k in pf)if(saved[k]!=null)$('#'+pf[k]).value=saved[k];
-let plan=null;
+let plan=null,planOpen=false;
 function renderPlan(){
   const v={};for(const k in pf){const el=$('#'+pf[k]);v[k]=Math.min(+el.max||50,Math.max(0,parseInt(el.value,10)||0));if(el.value!==''&&+el.value!==v[k])el.value=v[k]}
   store.set('plan',v);plan=J.estimate(v);
   const total=plan.items.reduce((s,[id,q])=>s+q*byId[id].p,0);
   $('#planSum').innerHTML=`<div><b>${plan.lights}</b>light points</div><div><b>${plan.sockets}</b>sockets</div><div><b>${plan.ways}</b>board ways</div>`;
   $('#planRows').innerHTML=plan.items.map(([id,q,why])=>`<tr><td><button class="link" type="button" data-open="${id}">${esc(byId[id].n)}</button></td><td>${esc(why)}</td><td class="n">${q}</td><td class="n">${money(q*byId[id].p)}</td></tr>`).join('');
+  const PLAN_SHOW=8,hide=plan.items.length>PLAN_SHOW+2,mb=$('#planMore');
+  $('#planTable').classList.toggle('short',hide&&!planOpen);
+  mb.hidden=!hide;mb.setAttribute('aria-expanded',planOpen);mb.textContent=planOpen?'Show fewer items':`Show all ${plan.items.length} items`;
   $('#planTotal').textContent=money(total);
   $('#planWa').href=wa(`Hello Jofeg Engineering, please quote materials and labour for wiring a house:\n${v.bedrooms} bedrooms, ${v.rooms} other rooms, ${v.outside} outside lights, ${v.acs} AC units.\n\nPlanner list:\n${plan.items.map(([id,q])=>`• ${q} × ${byId[id].n}`).join('\n')}\n\nEstimated materials: ${money(total)}`);
 }
 $('#planForm').addEventListener('input',renderPlan);
+$('#planMore').onclick=()=>{planOpen=!planOpen;renderPlan();if(!planOpen)$('#planTable').scrollIntoView({block:'nearest'})};
 $('#planForm').addEventListener('submit',e=>e.preventDefault());
 $('#planAdd').onclick=()=>{for(const [id,q] of plan.items)cart[id]=(cart[id]||0)+q;renderGrid();renderCart();toast(`${plan.items.length} planner items added to your cart`);openCart()};
 
@@ -184,15 +191,19 @@ $('#heroSearch').addEventListener('submit',e=>{e.preventDefault();goSearch($('#h
 document.querySelectorAll('[data-search]').forEach(b=>b.onclick=()=>{$('#hq').value=b.dataset.search;goSearch(b.dataset.search)});
 
 /* ---------- header shadow, tab bar highlight, reveal on scroll ---------- */
-const hdr=$('.top');const onScroll=()=>hdr.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',onScroll,{passive:true});onScroll();
+const hdr=$('.top'),waF=$('#waFloat');const onScroll=()=>{hdr.classList.toggle('scrolled',scrollY>8);waF.classList.toggle('show',scrollY>innerHeight*.6)};addEventListener('scroll',onScroll,{passive:true});onScroll();
 if('IntersectionObserver' in window){
-  const tabs=[...document.querySelectorAll('.tabbar a')];
-  const so=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)tabs.forEach(t=>t.classList.toggle('on',t.getAttribute('href')=='#'+en.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
-  ['home','shop','plan','services'].forEach(id=>so.observe($('#'+id)));
+  const tabs=[...document.querySelectorAll('.tabbar a,.nav a')];
+  const so=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)tabs.forEach(t=>{const on=t.getAttribute('href')=='#'+en.target.id;t.classList.toggle('on',on);if(on)t.setAttribute('aria-current','true');else t.removeAttribute('aria-current')})}),{rootMargin:'-45% 0px -50% 0px'});
+  ['home','shop','plan','services','about','faq','contact'].forEach(id=>so.observe($('#'+id)));
   document.documentElement.classList.add('rv');
   const ro=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');ro.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});
   document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
 }
 
+const qs=new URLSearchParams(location.search),qq=(qs.get('q')||'').trim(),qc=qs.get('cat');
+if(qc&&CATS.some(c=>c[0]==qc))filter=qc;
+if(qq){query=qq;$('#q').value=qq;$('#hq').value=qq}
 renderChips();renderGrid();renderCart();renderPlan();route();
+if((qq||qc)&&!location.hash.startsWith('#p-'))requestAnimationFrame(()=>$('#shop').scrollIntoView());
 })(window.Jofeg);
