@@ -474,3 +474,30 @@ body.modal,body.open{overflow:hidden}
   .pdbuy .btns,.pdinfo .btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 }
 @media(max-width:380px){.hbtns{grid-template-columns:minmax(0,1fr)}.cats button{flex-basis:36%}.tools select{flex-basis:96px}.who{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ---------- v4 polish ---------- */
+/* desktop nav: underline the section you are in */
+.nav a.on{color:light-dark(var(--navy),#fff)}
+.nav a.on::after{transform:scaleX(1)}
+/* product cards: keep price and button on one line on wider screens */
+@media(min-width:701px){.p .row{gap:6px}.p .add{padding:0 12px}}
+/* WhatsApp bubble appears once you scroll past the hero, so it never covers the search */
+.wafloat{opacity:0;visibility:hidden;transform:scale(.6) translateY(10px);transition:opacity .25s,transform .25s cubic-bezier(.2,.8,.2,1),visibility .25s}
+.wafloat.show{opacity:1;visibility:visible;transform:none}
+/* planner: long lists start collapsed */
+.ptable.short tbody tr:nth-child(n+9){display:none}
+.ptable.short tbody{position:relative}
+.ptable.short tbody tr:nth-child(8){-webkit-mask-image:linear-gradient(180deg,#000 30%,transparent);mask-image:linear-gradient(180deg,#000 30%,transparent)}
+.ptoggle{display:flex;margin:12px auto 14px}
+/* cart lines */
+.ci small{display:block}
+.ci strong{display:block;font-size:14px;margin-top:1px}
+.dcount{font:600 14px Inter,sans-serif;opacity:.75;margin-left:4px}
+/* product share */
+.pdshare{display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-weight:600;font-size:14.5px;color:var(--mut);text-decoration:none}
+.pdshare svg{width:17px;height:17px}
+/* narrow cards (e.g. 4 columns on small laptops): full-width button instead of a ragged wrap */
+.p .b{container-type:inline-size}
+@container (max-width:215px){.p .row{flex-direction:column;align-items:stretch}.p .row>span[data-ctl]>*{width:100%}}
+.tot{align-items:baseline}.tot span:last-child{white-space:nowrap}
+@media(max-width:700px){.pfoot .tot{font-size:19px}}
