@@ -10,6 +10,8 @@ const okPhone=v=>{const d=v.replace(/\D/g,'');return d.length>=9&&d.length<=13};
 const tel=n=>'tel:+233'+n.replace(/\s/g,'').replace(/^0/,'');
 const icPhone='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M5 3.5h3l1.5 4.5-2 1.2a11 11 0 0 0 7.3 7.3l1.2-2 4.5 1.5v3A2 2 0 0 1 18.5 21 16 16 0 0 1 3 5.5a2 2 0 0 1 2-2Z"/></svg>';
 const icPin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
+const icAdd='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const icArrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const icTok='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 3 2.5 5 5.5 5"/></svg>';
 
 /* ---------- storage (this browser only) ---------- */
@@ -33,7 +35,7 @@ const PAGE=matchMedia('(max-width:700px)').matches?12:24;
 let filter='all',query='',sort='cat',limit=PAGE;
 const controls=p=>{const q=cart[p.id]||0;return q
   ?`<div class="qty"><button type="button" data-dec="${p.id}" aria-label="Remove one ${esc(p.n)}">−</button><span>${q}</span><button type="button" data-inc="${p.id}" aria-label="Add one ${esc(p.n)}">+</button></div>`
-  :`<button class="add" type="button" data-inc="${p.id}">Add to cart</button>`};
+  :`<button class="add" type="button" data-inc="${p.id}" aria-label="Add ${esc(p.n)} to cart">${icAdd}<span>Add to cart</span></button>`};
 const card=p=>`<article class="p"><button class="art" type="button" data-open="${p.id}" aria-label="Details for ${esc(p.n)}">${art(p)}${filter=='all'?`<span class="cat">${esc(cat(p.c)[1])}</span>`:''}</button><div class="b"><h3><a href="#p-${p.id}" data-open="${p.id}">${esc(p.n)}</a></h3><p class="spec">${esc(p.s)}</p><div class="row"><span class="price">${money(p.p)}</span><span data-ctl="${p.id}">${controls(p)}</span></div></div></article>`;
 function renderGrid(){
   const words=query.toLowerCase().replace(/mm2/g,'mm²').split(/\s+/).filter(Boolean).map(w=>w.length>3?w.replace(/(es|s)$/,''):w);
@@ -53,7 +55,8 @@ function renderGrid(){
 function renderChips(){
   $('#chips').innerHTML=[['all','All items']].concat(CATS).map(c=>`<button type="button" data-cat="${c[0]}" aria-pressed="${filter==c[0]}">${esc(c[1])} <small>(${c[0]=='all'?P.length:P.filter(p=>p.c==c[0]).length})</small></button>`).join('');
 }
-$('#catTiles').innerHTML=CATS.map(c=>`<button type="button" data-cat="${c[0]}">${art(P.find(x=>x.c==c[0]))}<span>${esc(c[1])}</span></button>`).join('');
+$('#catTiles').innerHTML=CATS.map(c=>`<button type="button" data-cat="${c[0]}"><span class="ca">${art(P.find(x=>x.c==c[0]))}</span><span class="cn">${esc(c[1])}</span><small>${P.filter(p=>p.c==c[0]).length} items</small></button>`).join('');
+$('#statProducts').textContent=P.length+'+';
 $('#footCats').innerHTML=CATS.map(c=>`<li><a href="#shop" data-cat="${c[0]}">${esc(c[1])}</a></li>`).join('');
 
 /* ---------- cart ---------- */
@@ -62,7 +65,7 @@ const orderText=()=>{const ids=Object.keys(cart),t=ids.reduce((s,k)=>s+cart[k]*b
 function renderCart(){
   const ids=Object.keys(cart);
   const n=ids.reduce((s,k)=>s+cart[k],0), total=ids.reduce((s,k)=>s+cart[k]*byId[k].p,0);
-  $('#cartCount').textContent=n;$('#cartOpen').setAttribute('aria-label',`Open cart, ${n} ${n==1?'item':'items'}`);$('#total').textContent=money(total);
+  document.querySelectorAll('.cartCount').forEach(e=>{e.textContent=n;e.classList.toggle('has',n>0)});$('#cartOpen').setAttribute('aria-label',`Open cart, ${n} ${n==1?'item':'items'}`);$('#total').textContent=money(total);
   $('#items').innerHTML=ids.length?ids.map(k=>{const p=byId[k];return `<div class="ci"><button class="mini" type="button" data-open="${k}" aria-label="Details">${art(p)}</button><div><b>${esc(p.n)}</b><small>${money(p.p)} each · ${money(p.p*cart[k])}</small></div><div class="qty"><button type="button" data-dec="${k}" aria-label="Remove one">−</button><span>${cart[k]}</span><button type="button" data-inc="${k}" aria-label="Add one">+</button></div></div>`}).join('')
     :`<div class="empty" style="margin-top:16px">Your cart is empty.<br><a href="#shop" data-close>Browse the shop</a> or <a href="#plan" data-close>plan a house wiring</a>.</div>`;
   const a=$('#orderWa');a.href=ids.length?wa(orderText()):'#shop';a.classList.toggle('off',!ids.length);
@@ -70,12 +73,13 @@ function renderCart(){
 }
 function setQty(id,q){if(q>0)cart[id]=q;else delete cart[id];document.querySelectorAll(`[data-ctl="${id}"]`).forEach(el=>el.innerHTML=controls(byId[id]));renderCart()}
 let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2000)};
-const openCart=()=>{document.body.classList.add('open');$('#drawer').setAttribute('aria-hidden','false');renderCart();$('#cartClose').focus()};
-const closeCart=()=>{if(!document.body.classList.contains('open'))return;const inside=$('#drawer').contains(document.activeElement);document.body.classList.remove('open');$('#drawer').setAttribute('aria-hidden','true');if(inside)$('#cartOpen').focus({preventScroll:true})};
+let cartFrom=null;
+const openCart=e=>{cartFrom=e&&e.currentTarget||null;document.body.classList.add('open');$('#drawer').setAttribute('aria-hidden','false');renderCart();$('#cartClose').focus()};
+const closeCart=()=>{if(!document.body.classList.contains('open'))return;const inside=$('#drawer').contains(document.activeElement);document.body.classList.remove('open');$('#drawer').setAttribute('aria-hidden','true');if(inside)(cartFrom&&cartFrom.offsetParent?cartFrom:$('#cartOpen')).focus({preventScroll:true})};
 $('#drawer').addEventListener('keydown',e=>{if(e.key!='Tab')return;const f=[...$('#drawer').querySelectorAll('button,a[href],input,select')].filter(x=>x.offsetParent);const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement==a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement==z){e.preventDefault();a.focus()}});
 ['oName','oPhone','oLoc'].forEach(k=>{const el=$('#'+k);el.value=who[k]||'';el.addEventListener('input',()=>{who[k]=el.value;store.set('who',who);el.classList.remove('bad');$('#orderErr').hidden=true;renderCart()})});
 $('#oWhere').addEventListener('change',()=>{$('#oLoc').placeholder=$('#oWhere').value=='Deliver to me'?'Town / landmark (needed)':'Town / landmark';renderCart()});
-$('#cartOpen').onclick=openCart;$('#cartClose').onclick=$('#veil').onclick=closeCart;
+$('#cartOpen').onclick=openCart;document.querySelectorAll('[data-cart]').forEach(b=>b.onclick=openCart);$('#cartClose').onclick=$('#veil').onclick=closeCart;
 $('#orderWa').addEventListener('click',e=>{
   if(!Object.keys(cart).length){e.preventDefault();closeCart();$('#shop').scrollIntoView();return}
   const miss=[['oName','your name'],['oPhone','a phone number']].filter(([k])=>!$('#'+k).value.trim());
@@ -136,7 +140,7 @@ $('#planAdd').onclick=()=>{for(const [id,q] of plan.items)cart[id]=(cart[id]||0)
 
 /* ---------- services and request form ---------- */
 const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-$('#sgrid').innerHTML=J.SERVICES.map(([t,img,list,d])=>`<article class="s"><div class="pic">${img?`<img src="${img}" alt="" loading="lazy" width="186" height="160">`:ic(d)}</div><div class="b"><h3>${esc(t)}</h3><ul>${list.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><a class="btn" href="#contact" data-req="${esc(t)}">Request this service</a></div></article>`).join('');
+$('#sgrid').innerHTML=J.SERVICES.map(([t,img,list,d],i)=>`<article class="s reveal"><div class="sh"><div class="pic">${img?`<img src="${img}" alt="" loading="lazy" width="96" height="96">`:ic(d)}</div><div><span class="num">${String(i+1).padStart(2,'0')}</span><h3>${esc(t)}</h3></div></div><ul>${list.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><a class="slink" href="#contact" data-req="${esc(t)}">Request this service ${icArrow}</a></article>`).join('');
 $('#rSvc').innerHTML=J.SERVICES.map(s=>`<option>${esc(s[0])}</option>`).join('')+'<option>Bulk materials quote</option><option>Something else</option>';
 $('#req').addEventListener('submit',e=>{
   e.preventDefault();
@@ -173,6 +177,22 @@ $('#more').onclick=()=>{limit+=PAGE;renderGrid()};
 $('#sort').addEventListener('change',e=>{sort=e.target.value;renderGrid()});
 const route=()=>{const m=location.hash.match(/^#p-([\w-]+)$/);if(m&&byId[m[1]])openProduct(m[1],false)};
 window.addEventListener('hashchange',route);
+
+/* ---------- hero search ---------- */
+const goSearch=v=>{const q=$('#q');q.value=v;query=v.trim();filter='all';limit=PAGE;renderChips();renderGrid();$('#shop').scrollIntoView()};
+$('#heroSearch').addEventListener('submit',e=>{e.preventDefault();goSearch($('#hq').value)});
+document.querySelectorAll('[data-search]').forEach(b=>b.onclick=()=>{$('#hq').value=b.dataset.search;goSearch(b.dataset.search)});
+
+/* ---------- header shadow, tab bar highlight, reveal on scroll ---------- */
+const hdr=$('.top');const onScroll=()=>hdr.classList.toggle('scrolled',scrollY>8);addEventListener('scroll',onScroll,{passive:true});onScroll();
+if('IntersectionObserver' in window){
+  const tabs=[...document.querySelectorAll('.tabbar a')];
+  const so=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)tabs.forEach(t=>t.classList.toggle('on',t.getAttribute('href')=='#'+en.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+  ['home','shop','plan','services'].forEach(id=>so.observe($('#'+id)));
+  document.documentElement.classList.add('rv');
+  const ro=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');ro.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});
+  document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
+}
 
 renderChips();renderGrid();renderCart();renderPlan();route();
 })(window.Jofeg);
