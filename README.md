@@ -20,12 +20,12 @@ Open `index.html` in a browser, or host the folder anywhere (GitHub Pages, Netli
 index.html              page structure and text
 assets/
   css/styles.css        all styling (brand navy #0b2d63, orange #f37021)
-  js/config.js          prices, currency, phone numbers, WhatsApp number
+  js/config.js          currency, phone numbers, WhatsApp number, TikTok
   js/products.js        categories, products, "often bought with", services
   js/art.js             the SVG product drawings
   js/estimator.js       wiring planner quantities
   js/app.js             shop, cart, product details, planner and form behaviour
-  img/                  logo and photos
+  img/                  logo, photos, og-image.jpg (link preview) and apple-touch-icon.png
 ```
 
 ## Common changes

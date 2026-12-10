@@ -29,7 +29,8 @@ $('#waFloat').href=wa('Hello Jofeg Engineering, I have a question.');
 $('#yr').textContent=new Date().getFullYear();
 
 /* ---------- shop ---------- */
-let filter='all',query='',sort='cat',limit=24;
+const PAGE=matchMedia('(max-width:700px)').matches?12:24;
+let filter='all',query='',sort='cat',limit=PAGE;
 const controls=p=>{const q=cart[p.id]||0;return q
   ?`<div class="qty"><button type="button" data-dec="${p.id}" aria-label="Remove one ${esc(p.n)}">−</button><span>${q}</span><button type="button" data-inc="${p.id}" aria-label="Add one ${esc(p.n)}">+</button></div>`
   :`<button class="add" type="button" data-inc="${p.id}">Add to cart</button>`};
@@ -45,7 +46,7 @@ function renderGrid(){
   $('#count').textContent=`${list.length} ${list.length==1?'item':'items'}${filter!='all'?' in '+cat(filter)[1]:''}${query?` matching "${query}"`:''}`;
   $('#catDesc').textContent=filter=='all'?'Home wiring materials first, plus lighting, tools and everyday appliances. Tap any item for details.':cat(filter)[3];
   const shown=list.slice(0,limit),left=list.length-shown.length;
-  $('#more').hidden=!left;$('#more').textContent=`Show ${Math.min(left,24)} more (${left} left)`;
+  $('#more').hidden=!left;$('#more').textContent=`Show ${Math.min(left,PAGE)} more (${left} left)`;
   $('#grid').innerHTML=list.length?shown.map(card).join('')
     :`<div class="empty" style="grid-column:1/-1">No items match. Try another word, or <a href="#contact" data-req="Bulk materials quote">send us your list</a>: we can source most electrical items.</div>`;
 }
@@ -61,7 +62,7 @@ const orderText=()=>{const ids=Object.keys(cart),t=ids.reduce((s,k)=>s+cart[k]*b
 function renderCart(){
   const ids=Object.keys(cart);
   const n=ids.reduce((s,k)=>s+cart[k],0), total=ids.reduce((s,k)=>s+cart[k]*byId[k].p,0);
-  $('#cartCount').textContent=n;$('#total').textContent=money(total);
+  $('#cartCount').textContent=n;$('#cartOpen').setAttribute('aria-label',`Open cart, ${n} ${n==1?'item':'items'}`);$('#total').textContent=money(total);
   $('#items').innerHTML=ids.length?ids.map(k=>{const p=byId[k];return `<div class="ci"><button class="mini" type="button" data-open="${k}" aria-label="Details">${art(p)}</button><div><b>${esc(p.n)}</b><small>${money(p.p)} each · ${money(p.p*cart[k])}</small></div><div class="qty"><button type="button" data-dec="${k}" aria-label="Remove one">−</button><span>${cart[k]}</span><button type="button" data-inc="${k}" aria-label="Add one">+</button></div></div>`}).join('')
     :`<div class="empty" style="margin-top:16px">Your cart is empty.<br><a href="#shop" data-close>Browse the shop</a> or <a href="#plan" data-close>plan a house wiring</a>.</div>`;
   const a=$('#orderWa');a.href=ids.length?wa(orderText()):'#shop';a.classList.toggle('off',!ids.length);
@@ -70,7 +71,8 @@ function renderCart(){
 function setQty(id,q){if(q>0)cart[id]=q;else delete cart[id];document.querySelectorAll(`[data-ctl="${id}"]`).forEach(el=>el.innerHTML=controls(byId[id]));renderCart()}
 let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2000)};
 const openCart=()=>{document.body.classList.add('open');$('#drawer').setAttribute('aria-hidden','false');renderCart();$('#cartClose').focus()};
-const closeCart=()=>{document.body.classList.remove('open');$('#drawer').setAttribute('aria-hidden','true')};
+const closeCart=()=>{if(!document.body.classList.contains('open'))return;const inside=$('#drawer').contains(document.activeElement);document.body.classList.remove('open');$('#drawer').setAttribute('aria-hidden','true');if(inside)$('#cartOpen').focus({preventScroll:true})};
+$('#drawer').addEventListener('keydown',e=>{if(e.key!='Tab')return;const f=[...$('#drawer').querySelectorAll('button,a[href],input,select')].filter(x=>x.offsetParent);const a=f[0],z=f[f.length-1];if(e.shiftKey&&document.activeElement==a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement==z){e.preventDefault();a.focus()}});
 ['oName','oPhone','oLoc'].forEach(k=>{const el=$('#'+k);el.value=who[k]||'';el.addEventListener('input',()=>{who[k]=el.value;store.set('who',who);el.classList.remove('bad');$('#orderErr').hidden=true;renderCart()})});
 $('#oWhere').addEventListener('change',()=>{$('#oLoc').placeholder=$('#oWhere').value=='Deliver to me'?'Town / landmark (needed)':'Town / landmark';renderCart()});
 $('#cartOpen').onclick=openCart;$('#cartClose').onclick=$('#veil').onclick=closeCart;
@@ -134,7 +136,7 @@ $('#planAdd').onclick=()=>{for(const [id,q] of plan.items)cart[id]=(cart[id]||0)
 
 /* ---------- services and request form ---------- */
 const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-$('#sgrid').innerHTML=J.SERVICES.map(([t,img,list,d])=>`<article class="s"><div class="pic">${img?`<img src="${img}" alt="" loading="lazy">`:ic(d)}</div><div class="b"><h3>${esc(t)}</h3><ul>${list.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><a class="btn" href="#contact" data-req="${esc(t)}">Request this service</a></div></article>`).join('');
+$('#sgrid').innerHTML=J.SERVICES.map(([t,img,list,d])=>`<article class="s"><div class="pic">${img?`<img src="${img}" alt="" loading="lazy" width="186" height="160">`:ic(d)}</div><div class="b"><h3>${esc(t)}</h3><ul>${list.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><a class="btn" href="#contact" data-req="${esc(t)}">Request this service</a></div></article>`).join('');
 $('#rSvc').innerHTML=J.SERVICES.map(s=>`<option>${esc(s[0])}</option>`).join('')+'<option>Bulk materials quote</option><option>Something else</option>';
 $('#req').addEventListener('submit',e=>{
   e.preventDefault();
@@ -150,6 +152,8 @@ const menuBtn=$('#menuBtn'),nav=$('#mainNav');
 const setMenu=o=>{nav.classList.toggle('show',o);menuBtn.setAttribute('aria-expanded',o)};
 menuBtn.onclick=()=>setMenu(!nav.classList.contains('show'));
 nav.addEventListener('click',e=>{if(e.target.closest('a'))setMenu(false)});
+document.addEventListener('click',e=>{if(nav.classList.contains('show')&&!e.target.closest('.top'))setMenu(false)});
+matchMedia('(min-width:901px)').addEventListener('change',e=>{if(e.matches)setMenu(false)});
 
 /* ---------- one click handler for the whole page ---------- */
 document.addEventListener('click',e=>{
@@ -158,14 +162,14 @@ document.addEventListener('click',e=>{
   if(inc){const id=inc.dataset.inc,first=!cart[id];setQty(id,(cart[id]||0)+1);if(first)toast(`Added: ${byId[id].n}`)}
   else if(dec){const id=dec.dataset.dec;setQty(id,(cart[id]||0)-1)}
   else if(op){e.preventDefault();if(!$('#pd').hidden&&cur)closeProduct();openProduct(op.dataset.open,true)}
-  else if(c){filter=c.dataset.cat;limit=24;renderChips();renderGrid();if(!c.closest('#chips')){e.preventDefault();$('#shop').scrollIntoView()}}
+  else if(c){filter=c.dataset.cat;limit=PAGE;renderChips();renderGrid();if(!c.closest('#chips')){e.preventDefault();$('#shop').scrollIntoView()}}
   else if(st){const el=$('#'+st.dataset.step);el.value=Math.min(+el.max||50,Math.max(0,(parseInt(el.value,10)||0)+ +st.dataset.d));renderPlan()}
   if(rq){$('#rSvc').value=rq.dataset.req}
   if(t.closest('[data-close]'))closeCart();
 });
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#pd').hidden)closeProduct();else{closeCart();setMenu(false)}}});
-$('#q').addEventListener('input',e=>{query=e.target.value.trim();limit=24;renderGrid()});
-$('#more').onclick=()=>{limit+=24;renderGrid()};
+$('#q').addEventListener('input',e=>{query=e.target.value.trim();limit=PAGE;renderGrid()});
+$('#more').onclick=()=>{limit+=PAGE;renderGrid()};
 $('#sort').addEventListener('change',e=>{sort=e.target.value;renderGrid()});
 const route=()=>{const m=location.hash.match(/^#p-([\w-]+)$/);if(m&&byId[m[1]])openProduct(m[1],false)};
 window.addEventListener('hashchange',route);
