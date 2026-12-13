@@ -56,3 +56,7 @@ For the drawing, reuse one of: `cable, switch, socket, round, dimmer, tv, breake
 - Replace the product drawings with real photos. Put them in `assets/img/products/` and render them in `app.js`.
 - Accept online payment (for example Paystack mobile money) once the prices are final.
 - Use a custom domain such as `jofeg.com.gh`.
+
+## Security
+
+See [SECURITY.md](SECURITY.md) for what is protected, what was checked, and the owner checklist.
