@@ -16,9 +16,13 @@ const icTok='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 
 /* ---------- storage (this browser only) ---------- */
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem('jofeg-'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('jofeg-'+k,JSON.stringify(v))}catch(e){}}};
+const has=id=>Object.prototype.hasOwnProperty.call(byId,id);
+const MAXQ=999,cleanQ=v=>Math.min(MAXQ,Math.max(0,Math.floor(Number(v))||0));
+const clip=(v,n)=>String(v||'').trim().slice(0,n);
 let cart=store.get('cart',{});
-for(const k in cart){if(!byId[k]||!(cart[k]>0))delete cart[k]}
-const who=store.get('who',{});
+if(!cart||typeof cart!='object'||Array.isArray(cart))cart={};
+for(const k of Object.keys(cart)){const q=cleanQ(cart[k]);if(!has(k)||!q)delete cart[k];else cart[k]=q}
+let who=store.get('who',{});if(!who||typeof who!='object'||Array.isArray(who))who={};
 
 /* ---------- contact details from config ---------- */
 const tiktok=`https://www.tiktok.com/@${C.TIKTOK}`;
@@ -50,7 +54,7 @@ function renderGrid(){
   const shown=list.slice(0,limit),left=list.length-shown.length;
   $('#more').hidden=!left;$('#more').textContent=`Show ${Math.min(left,PAGE)} more (${left} left)`;
   $('#grid').innerHTML=list.length?shown.map(card).join('')
-    :`<div class="empty" style="grid-column:1/-1">No items match. Try another word, or <a href="#contact" data-req="Bulk materials quote">send us your list</a>: we can source most electrical items.</div>`;
+    :`<div class="empty full">No items match. Try another word, or <a href="#contact" data-req="Bulk materials quote">send us your list</a>: we can source most electrical items.</div>`;
 }
 function renderChips(){
   $('#chips').innerHTML=[['all','All items']].concat(CATS).map(c=>`<button type="button" data-cat="${c[0]}" aria-pressed="${filter==c[0]}">${esc(c[1])} <small>(${c[0]=='all'?P.length:P.filter(p=>p.c==c[0]).length})</small></button>`).join('');
@@ -61,17 +65,17 @@ $('#footCats').innerHTML=CATS.map(c=>`<li><a href="#shop" data-cat="${c[0]}">${e
 
 /* ---------- cart ---------- */
 const orderText=()=>{const ids=Object.keys(cart),t=ids.reduce((s,k)=>s+cart[k]*byId[k].p,0);
-  return `Hello Jofeg Engineering, I would like to order:\n${ids.map(k=>`• ${cart[k]} × ${byId[k].n} (${money(byId[k].p*cart[k])})`).join('\n')}\n\nTotal: ${money(t)}\nName: ${$('#oName').value||'-'}\nPhone: ${$('#oPhone').value||'-'}\n${$('#oWhere').value}${$('#oLoc').value?' – '+$('#oLoc').value:''}`};
+  return `Hello Jofeg Engineering, I would like to order:\n${ids.map(k=>`• ${cart[k]} × ${byId[k].n} [${k}] (${money(byId[k].p*cart[k])})`).join('\n')}\n\nWebsite total: ${money(t)} (Jofeg confirms the final price)\nName: ${clip($('#oName').value,80)||'-'}\nPhone: ${clip($('#oPhone').value,20)||'-'}\n${$('#oWhere').value}${$('#oLoc').value.trim()?' – '+clip($('#oLoc').value,120):''}`};
 function renderCart(){
   const ids=Object.keys(cart);
   const n=ids.reduce((s,k)=>s+cart[k],0), total=ids.reduce((s,k)=>s+cart[k]*byId[k].p,0);
   document.querySelectorAll('.cartCount').forEach(e=>{e.textContent=n;e.classList.toggle('has',n>0)});$('#cartOpen').setAttribute('aria-label',`Open cart, ${n} ${n==1?'item':'items'}`);$('#total').textContent=money(total);$('#cartN').textContent=n?`(${n} ${n==1?'item':'items'})`:'';
   $('#items').innerHTML=ids.length?ids.map(k=>{const p=byId[k];return `<div class="ci"><button class="mini" type="button" data-open="${k}" aria-label="Details">${art(p)}</button><div><b>${esc(p.n)}</b><small>${money(p.p)} each</small><strong>${money(p.p*cart[k])}</strong></div><div class="qty"><button type="button" data-dec="${k}" aria-label="Remove one">−</button><span>${cart[k]}</span><button type="button" data-inc="${k}" aria-label="Add one">+</button></div></div>`}).join('')
-    :`<div class="empty" style="margin-top:16px">Your cart is empty.<br><a href="#shop" data-close>Browse the shop</a> or <a href="#plan" data-close>plan a house wiring</a>.</div>`;
+    :`<div class="empty gap">Your cart is empty.<br><a href="#shop" data-close>Browse the shop</a> or <a href="#plan" data-close>plan a house wiring</a>.</div>`;
   const a=$('#orderWa');a.href=ids.length?wa(orderText()):'#shop';a.classList.toggle('off',!ids.length);
   store.set('cart',cart);
 }
-function setQty(id,q){if(q>0)cart[id]=q;else delete cart[id];document.querySelectorAll(`[data-ctl="${id}"]`).forEach(el=>el.innerHTML=controls(byId[id]));renderCart()}
+function setQty(id,q){if(!has(id))return;q=cleanQ(q);if(q>0)cart[id]=q;else delete cart[id];document.querySelectorAll(`[data-ctl="${id}"]`).forEach(el=>el.innerHTML=controls(byId[id]));renderCart()}
 let tt;const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2000)};
 let cartFrom=null;
 const openCart=e=>{cartFrom=e&&e.currentTarget||null;document.body.classList.add('open');$('#drawer').setAttribute('aria-hidden','false');renderCart();$('#cartClose').focus()};
@@ -96,12 +100,12 @@ $('#orderWa').addEventListener('click',e=>{
 $('#copyOrder').onclick=async()=>{if(!Object.keys(cart).length)return toast('Your cart is empty');try{await navigator.clipboard.writeText(orderText());toast('Order copied. Paste it into SMS or WhatsApp.')}catch(e){toast('Copy is not allowed here. Use the WhatsApp button.')}};
 let undo=null;
 $('#clearCart').onclick=()=>{if(!Object.keys(cart).length)return;undo={...cart};cart={};document.querySelectorAll('[data-ctl]').forEach(el=>el.innerHTML=controls(byId[el.dataset.ctl]));renderCart();
-  $('#items').insertAdjacentHTML('afterbegin','<p class="note" style="margin-top:14px">Cart emptied. <button class="link" type="button" id="undoClear">Undo</button></p>');
+  $('#items').insertAdjacentHTML('afterbegin','<p class="note gap">Cart emptied. <button class="link" type="button" id="undoClear">Undo</button></p>');
   $('#undoClear').onclick=()=>{cart=undo;undo=null;renderGrid();renderCart()}};
 
 /* ---------- product details ---------- */
 let cur=null,lastFocus=null;
-function openProduct(id,push){
+function openProduct(id,push){if(!has(id))return;
   const p=byId[id];if(!p)return;if($('#pd').hidden)lastFocus=document.activeElement;cur=p;
   $('#pdArt').innerHTML=art(p);$('#pdCat').textContent=cat(p.c)[1];$('#pdTitle').textContent=p.n;$('#pdSpec').textContent=p.s;
   $('#pdDesc').textContent=cat(p.c)[3];$('#pdPrice').textContent=money(p.p);$('#pdQty').value=cart[id]||1;
@@ -119,7 +123,7 @@ $('#pdShare').onclick=async()=>{if(!cur)return;const url=location.href.split('#'
   if(navigator.share){try{await navigator.share({title:text,text,url})}catch(e){}return}
   try{await navigator.clipboard.writeText(url);toast('Link copied. Paste it to share.')}catch(e){window.open(wa(text+': '+url),'_blank','noopener')}};
 $('#pd').addEventListener('click',e=>{if(e.target.id=='pd')closeProduct()});
-const pq=()=>Math.max(1,parseInt($('#pdQty').value,10)||1);
+const pq=()=>Math.max(1,cleanQ(parseInt($('#pdQty').value,10)));
 $('#pdMinus').onclick=()=>$('#pdQty').value=Math.max(1,pq()-1);
 $('#pdPlus').onclick=()=>$('#pdQty').value=pq()+1;
 $('#pdAdd').onclick=()=>{setQty(cur.id,pq());toast(`${pq()} × ${cur.n} in your cart`);closeProduct()};
@@ -151,10 +155,10 @@ $('#sgrid').innerHTML=J.SERVICES.map(([t,img,list,d],i)=>`<article class="s reve
 $('#rSvc').innerHTML=J.SERVICES.map(s=>`<option>${esc(s[0])}</option>`).join('')+'<option>Bulk materials quote</option><option>Something else</option>';
 $('#req').addEventListener('submit',e=>{
   e.preventDefault();
-  const name=$('#rName').value.trim(),phone=$('#rPhone').value.trim(),note=$('#reqNote');
+  const name=clip($('#rName').value,80),phone=clip($('#rPhone').value,20),note=$('#reqNote');
   if(!name||!phone||!okPhone(phone)){note.textContent=!name||!phone?'Please add your name and phone number so we can reach you.':'Please check the phone number (for example 024 123 4567).';note.classList.add('err');(name?$('#rPhone'):$('#rName')).focus();return}
   note.classList.remove('err');note.textContent='Opening WhatsApp with your request…';
-  const a=document.createElement('a');a.href=wa(`Hello Jofeg Engineering, I need: ${$('#rSvc').value}\nName: ${name}\nPhone: ${phone}\nLocation: ${$('#rLoc').value||'-'}\n\n${$('#rMsg').value}`);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
+  const a=document.createElement('a');a.href=wa(`Hello Jofeg Engineering, I need: ${$('#rSvc').value}\nName: ${name}\nPhone: ${phone}\nLocation: ${clip($('#rLoc').value,120)||'-'}\n\n${clip($('#rMsg').value,2000)}`);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>{note.textContent=`If WhatsApp did not open, call us on ${C.PHONES.join(' or ')}.`},1500);
 });
 
@@ -170,7 +174,7 @@ matchMedia('(min-width:901px)').addEventListener('change',e=>{if(e.matches)setMe
 document.addEventListener('click',e=>{
   const t=e.target;
   const inc=t.closest('[data-inc]'),dec=t.closest('[data-dec]'),c=t.closest('[data-cat]'),op=t.closest('[data-open]'),rq=t.closest('[data-req]'),st=t.closest('[data-step]');
-  if(inc){const id=inc.dataset.inc,first=!cart[id];setQty(id,(cart[id]||0)+1);if(first)toast(`Added: ${byId[id].n}`)}
+  if(inc){const id=inc.dataset.inc;if(!has(id))return;const first=!cart[id];setQty(id,(cart[id]||0)+1);if(first)toast(`Added: ${byId[id].n}`)}
   else if(dec){const id=dec.dataset.dec;setQty(id,(cart[id]||0)-1)}
   else if(op){e.preventDefault();if(!$('#pd').hidden&&cur)closeProduct();openProduct(op.dataset.open,true)}
   else if(c){filter=c.dataset.cat;limit=PAGE;renderChips();renderGrid();if(!c.closest('#chips')){e.preventDefault();$('#shop').scrollIntoView()}}
@@ -182,7 +186,7 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#pd').hidden)
 $('#q').addEventListener('input',e=>{query=e.target.value.trim();limit=PAGE;renderGrid()});
 $('#more').onclick=()=>{limit+=PAGE;renderGrid()};
 $('#sort').addEventListener('change',e=>{sort=e.target.value;renderGrid()});
-const route=()=>{const m=location.hash.match(/^#p-([\w-]+)$/);if(m&&byId[m[1]])openProduct(m[1],false)};
+const route=()=>{const m=location.hash.match(/^#p-([\w-]+)$/);if(m&&has(m[1]))openProduct(m[1],false)};
 window.addEventListener('hashchange',route);
 
 /* ---------- hero search ---------- */
@@ -201,7 +205,7 @@ if('IntersectionObserver' in window){
   document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
 }
 
-const qs=new URLSearchParams(location.search),qq=(qs.get('q')||'').trim(),qc=qs.get('cat');
+const qs=new URLSearchParams(location.search),qq=(qs.get('q')||'').trim().slice(0,80),qc=qs.get('cat');
 if(qc&&CATS.some(c=>c[0]==qc))filter=qc;
 if(qq){query=qq;$('#q').value=qq;$('#hq').value=qq}
 renderChips();renderGrid();renderCart();renderPlan();route();

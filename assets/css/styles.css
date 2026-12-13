@@ -501,3 +501,9 @@ body.modal,body.open{overflow:hidden}
 @container (max-width:215px){.p .row{flex-direction:column;align-items:stretch}.p .row>span[data-ctl]>*{width:100%}}
 .tot{align-items:baseline}.tot span:last-child{white-space:nowrap}
 @media(max-width:700px){.pfoot .tot{font-size:19px}}
+
+/* moved from inline style attributes so the Content-Security-Policy can block inline styles */
+.dtitle{font-size:22px}
+.empty.full{grid-column:1/-1}
+.empty.gap{margin-top:16px}
+.note.gap{margin-top:14px}
