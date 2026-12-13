@@ -12,6 +12,7 @@ const icPhone='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const icPin='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>';
 const icAdd='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 const icArrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const icClock='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 const icTok='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 3c.5 3 2.5 5 5.5 5"/></svg>';
 
 /* ---------- storage (this browser only) ---------- */
@@ -28,14 +29,21 @@ let who=store.get('who',{});if(!who||typeof who!='object'||Array.isArray(who))wh
 const tiktok=`https://www.tiktok.com/@${C.TIKTOK}`;
 $('#heroCalls').innerHTML=C.PHONES.map(n=>`<a href="${tel(n)}">${icPhone}${esc(n)}</a>`).join('');
 $('#contactInfo').innerHTML=C.PHONES.map((n,i)=>`<a href="${tel(n)}">${icPhone}<span><b>${esc(n)}</b><small>${i?'Call':'Call or WhatsApp'}</small></span></a>`).join('')
-  +`<div>${icPin}<span><b>${esc(C.LOCATION)}</b><small>Ahafo Region, Ghana</small></span></div><a href="${tiktok}">${icTok}<span><b>@${esc(C.TIKTOK)}</b><small>TikTok</small></span></a>`;
+  +(C.MAP_URL&&/^https:\/\//.test(C.MAP_URL)?`<a href="${esc(C.MAP_URL)}" target="_blank" rel="noopener">${icPin}<span><b>${esc(C.LOCATION)}</b><small>${C.LANDMARK?esc(C.LANDMARK)+', ':''}open in Maps</small></span></a>`
+    :`<div>${icPin}<span><b>${esc(C.LOCATION)}</b><small>${C.LANDMARK?esc(C.LANDMARK)+', ':''}Ahafo Region, Ghana</small></span></div>`)
+  +(C.HOURS?`<div>${icClock}<span><b>${esc(C.HOURS)}</b><small>Opening hours</small></span></div>`:'')
+  +`<a href="${tiktok}" target="_blank" rel="noopener">${icTok}<span><b>@${esc(C.TIKTOK)}</b><small>TikTok</small></span></a>`;
+/* optional facts: shown only once filled in config.js */
+const hf=$('#heroFacts');if(C.HOURS){hf.innerHTML=`${icClock}<span>Open ${esc(C.HOURS)}</span>`}else hf.remove();
+document.querySelectorAll('[data-cfg]').forEach(li=>{const v=C[li.dataset.cfg];if(v){li.querySelector('span').textContent=v;li.hidden=false}});
+$('#heroWa').href=wa('Hello Jofeg Engineering, I would like to order some electrical items.');
 $('#footContact').innerHTML=C.PHONES.map(n=>`<li><a href="${tel(n)}">${esc(n)}</a></li>`).join('')+`<li><a href="https://wa.me/${C.WHATSAPP}" target="_blank" rel="noopener">WhatsApp us</a></li><li>${esc(C.LOCATION)}</li><li><a href="${tiktok}" target="_blank" rel="noopener">TikTok @${esc(C.TIKTOK)}</a></li>`;
 document.querySelectorAll('.ph1').forEach(e=>e.textContent=C.PHONES[0]);
 $('#waFloat').href=wa('Hello Jofeg Engineering, I have a question.');
 $('#yr').textContent=new Date().getFullYear();
 
 /* ---------- shop ---------- */
-const PAGE=matchMedia('(max-width:700px)').matches?12:24;
+const PHONE=matchMedia('(max-width:700px)').matches,PAGE=PHONE?8:24;
 let filter='all',query='',sort='cat',limit=PAGE;
 const controls=p=>{const q=cart[p.id]||0;return q
   ?`<div class="qty"><button type="button" data-dec="${p.id}" aria-label="Remove one ${esc(p.n)}">−</button><span>${q}</span><button type="button" data-inc="${p.id}" aria-label="Add one ${esc(p.n)}">+</button></div>`
@@ -52,7 +60,7 @@ function renderGrid(){
   $('#count').textContent=`${list.length} ${list.length==1?'item':'items'}${filter!='all'?' in '+cat(filter)[1]:''}${query?` matching "${query}"`:''}`;
   $('#catDesc').textContent=filter=='all'?'Home wiring materials first, plus lighting, tools and everyday appliances. Tap any item for details.':cat(filter)[3];
   const shown=list.slice(0,limit),left=list.length-shown.length;
-  $('#more').hidden=!left;$('#more').textContent=`Show ${Math.min(left,PAGE)} more (${left} left)`;
+  $('#more').hidden=!left;$('#more').textContent=PHONE?`Show all ${list.length} items`:`Show ${Math.min(left,PAGE)} more (${left} left)`;
   $('#grid').innerHTML=list.length?shown.map(card).join('')
     :`<div class="empty full">No items match. Try another word, or <a href="#contact" data-req="Bulk materials quote">send us your list</a>: we can source most electrical items.</div>`;
 }
@@ -60,7 +68,7 @@ function renderChips(){
   $('#chips').innerHTML=[['all','All items']].concat(CATS).map(c=>`<button type="button" data-cat="${c[0]}" aria-pressed="${filter==c[0]}">${esc(c[1])} <small>(${c[0]=='all'?P.length:P.filter(p=>p.c==c[0]).length})</small></button>`).join('');
 }
 $('#catTiles').innerHTML=CATS.map(c=>`<button type="button" data-cat="${c[0]}"><span class="ca">${art(P.find(x=>x.c==c[0]))}</span><span class="cn">${esc(c[1])}</span><small>${P.filter(p=>p.c==c[0]).length} items</small></button>`).join('');
-$('#statProducts').textContent=P.length+'+';
+$('#statProducts').textContent=P.length+'+';$('#aboutStock').textContent=`${P.length} items in ${CATS.length} categories, from cables and breakers to lighting and appliances`;
 $('#footCats').innerHTML=CATS.map(c=>`<li><a href="#shop" data-cat="${c[0]}">${esc(c[1])}</a></li>`).join('');
 
 /* ---------- cart ---------- */
@@ -153,14 +161,25 @@ $('#planAdd').onclick=()=>{for(const [id,q] of plan.items)cart[id]=(cart[id]||0)
 const ic=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 $('#sgrid').innerHTML=J.SERVICES.map(([t,img,list,d],i)=>`<article class="s reveal"><div class="sh"><div class="pic">${img?`<img src="${img}" alt="" loading="lazy" width="96" height="96">`:ic(d)}</div><div><span class="num">${String(i+1).padStart(2,'0')}</span><h3>${esc(t)}</h3></div></div><ul>${list.map(l=>`<li>${esc(l)}</li>`).join('')}</ul><a class="slink" href="#contact" data-req="${esc(t)}">Request this service ${icArrow}</a></article>`).join('');
 $('#rSvc').innerHTML=J.SERVICES.map(s=>`<option>${esc(s[0])}</option>`).join('')+'<option>Bulk materials quote</option><option>Something else</option>';
+const fieldErr=(id,msg)=>{const el=$('#'+id),er=$('#'+id+'Err');el.classList.toggle('bad',!!msg);msg?el.setAttribute('aria-invalid','true'):el.removeAttribute('aria-invalid');er.textContent=msg||'';er.hidden=!msg};
+['rName','rPhone'].forEach(id=>$('#'+id).addEventListener('input',()=>{fieldErr(id,'');if(!document.querySelector('#req .bad'))$('#reqErr').hidden=true}));
 $('#req').addEventListener('submit',e=>{
   e.preventDefault();
-  const name=clip($('#rName').value,80),phone=clip($('#rPhone').value,20),note=$('#reqNote');
-  if(!name||!phone||!okPhone(phone)){note.textContent=!name||!phone?'Please add your name and phone number so we can reach you.':'Please check the phone number (for example 024 123 4567).';note.classList.add('err');(name?$('#rPhone'):$('#rName')).focus();return}
-  note.classList.remove('err');note.textContent='Opening WhatsApp with your request…';
+  const name=clip($('#rName').value,80),phone=clip($('#rPhone').value,20),note=$('#reqNote'),sum=$('#reqErr');
+  const errs=[];
+  if(!name)errs.push(['rName','Please add your name.']);
+  if(!phone)errs.push(['rPhone','Please add a phone number so we can reach you.']);
+  else if(!okPhone(phone))errs.push(['rPhone','Please check the phone number, for example 024 123 4567.']);
+  fieldErr('rName','');fieldErr('rPhone','');
+  if(errs.length){
+    errs.forEach(([id,m])=>fieldErr(id,m));
+    sum.innerHTML=`<b>${errs.length==1?'One thing to fix':errs.length+' things to fix'} before sending:</b><ul>${errs.map(([id,m])=>`<li><a href="#${id}" data-fix="${id}">${esc(m)}</a></li>`).join('')}</ul>`;
+    sum.hidden=false;sum.focus();return}
+  sum.hidden=true;note.classList.remove('err');note.textContent='Opening WhatsApp with your request…';
   const a=document.createElement('a');a.href=wa(`Hello Jofeg Engineering, I need: ${$('#rSvc').value}\nName: ${name}\nPhone: ${phone}\nLocation: ${clip($('#rLoc').value,120)||'-'}\n\n${clip($('#rMsg').value,2000)}`);a.target='_blank';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>{note.textContent=`If WhatsApp did not open, call us on ${C.PHONES.join(' or ')}.`},1500);
 });
+$('#reqErr').addEventListener('click',e=>{const a=e.target.closest('[data-fix]');if(a){e.preventDefault();$('#'+a.dataset.fix).focus()}});
 
 /* ---------- mobile menu ---------- */
 const menuBtn=$('#menuBtn'),nav=$('#mainNav');
@@ -184,7 +203,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('keydown',e=>{if(e.key=='Escape'){if(!$('#pd').hidden)closeProduct();else{closeCart();setMenu(false)}}});
 $('#q').addEventListener('input',e=>{query=e.target.value.trim();limit=PAGE;renderGrid()});
-$('#more').onclick=()=>{limit+=PAGE;renderGrid()};
+$('#more').onclick=()=>{limit=PHONE?Infinity:limit+PAGE;renderGrid()};
 $('#sort').addEventListener('change',e=>{sort=e.target.value;renderGrid()});
 const route=()=>{const m=location.hash.match(/^#p-([\w-]+)$/);if(m&&has(m[1]))openProduct(m[1],false)};
 window.addEventListener('hashchange',route);
@@ -195,11 +214,15 @@ $('#heroSearch').addEventListener('submit',e=>{e.preventDefault();goSearch($('#h
 document.querySelectorAll('[data-search]').forEach(b=>b.onclick=()=>{$('#hq').value=b.dataset.search;goSearch(b.dataset.search)});
 
 /* ---------- header shadow, tab bar highlight, reveal on scroll ---------- */
+document.addEventListener('focusin',e=>document.body.classList.toggle('typing',!!e.target.closest('input,textarea,select')));
+document.addEventListener('focusout',()=>document.body.classList.remove('typing'));
 const hdr=$('.top'),waF=$('#waFloat');const onScroll=()=>{hdr.classList.toggle('scrolled',scrollY>8);waF.classList.toggle('show',scrollY>innerHeight*.6)};addEventListener('scroll',onScroll,{passive:true});onScroll();
 if('IntersectionObserver' in window){
   const tabs=[...document.querySelectorAll('.tabbar a,.nav a')];
   const so=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting)tabs.forEach(t=>{const on=t.getAttribute('href')=='#'+en.target.id;t.classList.toggle('on',on);if(on)t.setAttribute('aria-current','true');else t.removeAttribute('aria-current')})}),{rootMargin:'-45% 0px -50% 0px'});
   ['home','shop','plan','services','about','faq','contact'].forEach(id=>so.observe($('#'+id)));
+  const busy=new Set(),fo=new IntersectionObserver(es=>{es.forEach(en=>en.isIntersecting?busy.add(en.target):busy.delete(en.target));document.body.classList.toggle('nofab',busy.size>0)},{rootMargin:'-20% 0px -20% 0px'});
+  ['#grid','#plan','#contact','#about','#faq','.cta'].forEach(id=>fo.observe($(id)));
   document.documentElement.classList.add('rv');
   const ro=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.target.classList.add('in');ro.unobserve(en.target)}}),{rootMargin:'0px 0px -8% 0px'});
   document.querySelectorAll('.reveal').forEach(el=>ro.observe(el));
